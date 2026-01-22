@@ -1,0 +1,132 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sin conexión - Facturación</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Nunito Sans", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .offline-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .offline-icon {
+            font-size: 80px;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #4dabf7;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+            .btn:hover {
+                background: #339af0;
+                transform: translateY(-2px);
+            }
+
+            .btn i {
+                margin-right: 8px;
+            }
+
+        .tip {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            color: #666;
+            font-size: 14px;
+            text-align: left;
+        }
+
+            .tip ul {
+                margin: 10px 0 0 20px;
+            }
+
+            .tip li {
+                margin-bottom: 5px;
+            }
+    </style>
+</head>
+<body>
+    <div class="offline-container">
+        <div class="offline-icon">
+            <i class="fas fa-wifi-slash"></i>
+        </div>
+
+        <h1>Sin conexión a internet</h1>
+
+        <p>
+            La aplicación de facturación necesita conexión a internet para funcionar correctamente.
+            Por favor, verifica tu conexión y vuelve a intentarlo.
+        </p>
+
+        <button class="btn" onclick="window.location.reload()">
+            <i class="fas fa-redo"></i> Reintentar
+        </button>
+
+        <div class="tip">
+            <strong>Consejos:</strong>
+            <ul>
+                <li>Verifica que el Wi-Fi o datos móviles estén activados</li>
+                <li>Intenta apagar y encender el modo avión</li>
+                <li>Reinicia tu dispositivo si el problema persiste</li>
+                <li>Algunas funciones estarán disponibles sin conexión en futuras actualizaciones</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Verificar conexión periódicamente
+        setInterval(() => {
+            if (navigator.onLine) {
+                window.location.href = '/';
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

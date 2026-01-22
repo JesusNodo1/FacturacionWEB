@@ -1,0 +1,739 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap');
+
+/* Colors */
+:root {
+    --background-color: white;
+    --text-title-color: #053D4E;
+    --text-color: #32363B;
+    --icon-color: #32363B;
+    --icon-menu-color: #707780;
+    --menu-color: #707780;
+    --text-selected-color: #355CC0;
+    --background-selected: #EBF0FF;
+    --background-hover: #F7F9FA;
+    --border-color: #E6E9ED;
+}
+
+/* Global styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Nunito Sans", sans-serif;
+}
+
+/* Body */
+body {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Header - CORREGIDO */
+header {
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    height: 60px;
+    background-color: white;
+    border-bottom: 1px solid var(--border-color);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    gap: 20px;
+}
+
+/* Menu Toggle - POSICIÓN CORREGIDA */
+.menu-container {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 8px;
+    flex-shrink: 0;
+}
+
+.menu {
+    width: 24px;
+    height: 18px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+    .menu div {
+        width: 100%;
+        height: 2px;
+        background-color: var(--menu-color);
+        border-radius: 1px;
+    }
+
+/* Brand - CENTRADO */
+.brand {
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+    justify-content: center;
+    margin-left: -44px; /* Compensa el ancho del botón del menú */
+}
+
+    .brand .name {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-title-color);
+        text-align: center;
+    }
+
+/* Right Section - ALINEADO A LA DERECHA */
+.right {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+/* User Avatar - MEJORADO */
+.user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    font-size: 16px;
+    cursor: pointer;
+    border: 2px solid #ddd;
+    transition: all 0.2s ease;
+}
+
+    .user-avatar:hover {
+        background-color: #e0e0e0;
+        border-color: #ccc;
+    }
+
+/* Dropdown mejorado */
+.dropdown-menu {
+    min-width: 200px;
+}
+
+.dropdown-item-text {
+    padding: 8px 12px;
+}
+
+/* Sidebar */
+.sidebar {
+    margin-top: 60px;
+    width: 60px;
+    height: calc(100vh - 60px);
+    position: fixed;
+    top: 60px;
+    left: 0;
+    z-index: 99;
+    padding: 20px 0;
+    border-right: 1px solid var(--border-color);
+    overflow-y: auto;
+    background-color: var(--background-color);
+    display: block;
+}
+
+/* Cuando la sidebar está abierta */
+.sidebar-open {
+    width: 250px;
+}
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 15px;
+    text-decoration: none;
+    margin: 0 10px;
+    border-radius: 8px;
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+    .sidebar a:hover {
+        background-color: var(--background-hover);
+    }
+
+    .sidebar a.selected {
+        color: var(--text-selected-color);
+        background-color: var(--background-selected);
+        font-weight: 600;
+    }
+
+.sidebar i {
+    width: 24px;
+    text-align: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.sidebar span {
+    display: none;
+}
+
+.sidebar-open span {
+    display: inline;
+}
+
+/* Sidebar Navigation */
+.sidebar nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+    .sidebar nav ul li {
+        margin-bottom: 8px;
+    }
+
+        .sidebar nav ul li:last-child {
+            margin-bottom: 0;
+        }
+
+/* Main Content */
+main {
+    margin-top: 60px;
+    margin-left: 60px;
+    padding: 20px;
+    min-height: calc(100vh - 60px);
+    background-color: #f8f9fa;
+}
+
+/* Cuando la sidebar está abierta */
+.main-sidebar-open {
+    margin-left: 250px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar {
+        display: none;
+        width: 250px;
+    }
+
+    .sidebar-open {
+        display: block;
+    }
+
+    main {
+        margin-left: 0;
+        padding: 15px;
+    }
+
+    .main-sidebar-open {
+        margin-left: 0;
+    }
+
+    .brand {
+        margin-left: 0;
+        justify-content: flex-start;
+    }
+
+        .brand .name {
+            font-size: 1.1rem;
+        }
+
+    /* Overlay para móvil */
+    .overlay {
+        display: none;
+        position: fixed;
+        top: 60px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 98;
+    }
+
+    .overlay-open {
+        display: block;
+    }
+}
+
+@media (max-width: 576px) {
+    header {
+        padding: 0 15px;
+        gap: 15px;
+    }
+
+    .brand .name {
+        font-size: 1rem;
+    }
+}
+/* Contenedor principal de facturación */
+.facturacion-container {
+    padding: 20px;
+}
+
+/* Encabezado de factura */
+.factura-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.factura-numero {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.factura-fecha {
+    color: var(--text-color);
+    opacity: 0.8;
+}
+
+/* Tipo de documento */
+.tipo-documento-options {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+    .tipo-documento-options .form-check {
+        margin: 0;
+    }
+
+/* Tabla de productos */
+.table-productos {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+    .table-productos thead th {
+        background-color: var(--background-hover);
+        border-bottom: 2px solid var(--border-color);
+        font-weight: 600;
+        padding: 12px 8px;
+        white-space: nowrap;
+    }
+
+    .table-productos tbody td {
+        padding: 12px 8px;
+        vertical-align: middle;
+    }
+
+/* Inputs en tabla */
+.cantidad-input {
+    width: 80px !important;
+    text-align: center;
+    padding: 6px !important;
+}
+
+.precio-input {
+    width: 120px !important;
+}
+
+    .precio-input .input-group-text {
+        padding: 6px 8px;
+        font-size: 0.875rem;
+    }
+
+    .precio-input .form-control {
+        padding: 6px;
+        text-align: right;
+    }
+
+/* Botones de acción en tabla */
+.btn-accion-tabla {
+    padding: 4px 8px;
+    font-size: 0.875rem;
+    min-width: 36px;
+}
+
+/* Mensaje sin productos */
+.mensaje-sin-productos {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--icon-menu-color);
+}
+
+    .mensaje-sin-productos i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+
+/* Panel de resumen */
+.resumen-panel {
+    position: sticky;
+    top: 80px;
+}
+
+.resumen-totales {
+    background-color: var(--background-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.total-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+    .total-line:last-child {
+        border-bottom: none;
+    }
+
+.total-line-grande {
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding: 12px 0;
+}
+
+.total-label {
+    color: var(--text-color);
+}
+
+.total-valor {
+    font-weight: 600;
+    color: var(--text-title-color);
+}
+
+/* Input de descuento */
+.descuento-input {
+    width: 150px;
+}
+
+    .descuento-input .form-control {
+        text-align: center;
+    }
+
+/* Botones de acción principales */
+.btn-accion-principal {
+    padding: 12px 20px;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+    .btn-accion-principal i {
+        font-size: 1.2rem;
+    }
+
+/* Modal de productos */
+.modal-productos .modal-content {
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+.modal-productos .modal-header {
+    background-color: var(--background-selected);
+    border-bottom: 2px solid var(--border-color);
+    padding: 15px 20px;
+}
+
+.modal-productos .modal-body {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+/* Resultados de búsqueda */
+.resultados-busqueda tr:hover {
+    background-color: var(--background-hover);
+    cursor: pointer;
+}
+
+.producto-item {
+    transition: all 0.2s ease;
+}
+
+    .producto-item:hover {
+        transform: translateX(2px);
+    }
+
+/* Modal de cantidad */
+.modal-cantidad .modal-dialog {
+    max-width: 300px;
+}
+
+/* Campos de cliente */
+.cliente-field {
+    margin-bottom: 15px;
+}
+
+    .cliente-field label {
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--text-color);
+    }
+
+/* Selector de forma de pago */
+.forma-pago-select {
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background-color: white;
+    width: 100%;
+}
+
+/* Observaciones */
+.textarea-observaciones {
+    min-height: 100px;
+    resize: vertical;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    padding: 10px;
+    width: 100%;
+}
+
+/* Estado de factura vacía */
+.factura-vacia .table-productos {
+    display: none;
+}
+
+.factura-vacia .mensaje-sin-productos {
+    display: block;
+}
+
+.factura-con-productos .mensaje-sin-productos {
+    display: none;
+}
+
+/* Estilos para impresión */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    .resumen-panel {
+        position: static !important;
+        page-break-inside: avoid;
+    }
+}
+
+/* Responsive para facturación */
+@media (max-width: 768px) {
+    .facturacion-container {
+        padding: 15px 10px;
+    }
+
+    .factura-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .table-productos {
+        font-size: 0.9rem;
+    }
+
+        .table-productos th,
+        .table-productos td {
+            padding: 8px 4px;
+        }
+
+    .cantidad-input {
+        width: 60px !important;
+        padding: 4px !important;
+    }
+
+    .precio-input {
+        width: 100px !important;
+    }
+
+    .btn-accion-principal {
+        font-size: 1rem;
+        padding: 10px 15px;
+    }
+
+    .resumen-panel {
+        position: static;
+        margin-top: 20px;
+    }
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.producto-agregado {
+    animation: fadeIn 0.3s ease;
+}
+
+/* Estilos específicos para inputs */
+.input-factura {
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 8px 12px;
+    transition: all 0.2s ease;
+}
+
+    .input-factura:focus {
+        border-color: var(--text-selected-color);
+        box-shadow: 0 0 0 3px rgba(53, 92, 192, 0.1);
+        outline: none;
+    }
+
+/* Estilos para badges */
+.badge-factura {
+    padding: 6px 12px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 20px;
+}
+
+.badge-ticket {
+    background-color: #e3f2fd;
+    color: #1976d2;
+}
+
+.badge-factura-doc {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+/* Estilos para cards específicas de facturación */
+.card-facturacion {
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    background: white;
+}
+
+    .card-facturacion .card-header {
+        background-color: var(--background-hover);
+        border-bottom: 1px solid var(--border-color);
+        padding: 15px 20px;
+        font-weight: 600;
+    }
+
+    .card-facturacion .card-body {
+        padding: 20px;
+    }
+
+/* Estilos para hover effects */
+.btn-hover-effect:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+}
+
+/* Estilos para estado de factura */
+.estado-factura {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.estado-pendiente {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.estado-pagada {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.estado-anulada {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+/* Estilos para scroll personalizado */
+.scroll-personalizado {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+}
+
+    .scroll-personalizado::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .scroll-personalizado::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .scroll-personalizado::-webkit-scrollbar-thumb {
+        background-color: var(--border-color);
+        border-radius: 3px;
+    }
+
+/* Estilos para tooltips personalizados */
+.tooltip-factura {
+    position: relative;
+    display: inline-block;
+}
+
+    .tooltip-factura .tooltip-text {
+        visibility: hidden;
+        background-color: var(--text-title-color);
+        color: white;
+        text-align: center;
+        padding: 5px 10px;
+        border-radius: 4px;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 50%;
+        transform: translateX(-50%);
+        opacity: 0;
+        transition: opacity 0.3s;
+        font-size: 0.875rem;
+        white-space: nowrap;
+    }
+
+    .tooltip-factura:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1;
+    }
+
+/* Estilos para focus states */
+.btn:focus,
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--text-selected-color);
+    box-shadow: 0 0 0 0.25rem rgba(53, 92, 192, 0.25);
+}
+
+/* Estilos para transiciones suaves */
+.transicion-suave {
+    transition: all 0.3s ease;
+}
+
+/* Estilos para sombras */
+.sombra-suave {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.sombra-media {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.sombra-fuerte {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}

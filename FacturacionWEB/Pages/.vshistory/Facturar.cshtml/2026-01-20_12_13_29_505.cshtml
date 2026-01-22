@@ -1,0 +1,666 @@
+﻿@page
+@model FacturacionWEB.Pages.FacturarModel
+@{
+    ViewData["Title"] = "Nueva Factura";
+}
+
+<div class="container-fluid p-4">
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Encabezado -->
+            <div class="factura-header">
+                <h2><i class="fas fa-file-invoice-dollar me-2"></i>Nueva Factura</h2>
+                <div>
+                    <span class="badge badge-factura bg-secondary fs-6">Número: <span id="numeroFactura">FAC-001</span></span>
+                    <span class="badge bg-light text-dark fs-6 ms-2 factura-fecha" id="fechaActual"></span>
+                </div>
+            </div>
+
+            <!-- Tipo de Documento -->
+            <div class="card card-facturacion mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i>Tipo de Documento</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="tipo-documento-options">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="tipoDocumento" id="ticket" value="ticket" checked>
+                                    <label class="form-check-label" for="ticket">
+                                        <i class="fas fa-receipt me-1"></i> Ticket
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="tipoDocumento" id="factura" value="factura">
+                                    <label class="form-check-label" for="factura">
+                                        <i class="fas fa-file-invoice me-1"></i> Factura
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <button class="btn btn-outline-secondary btn-hover-effect" onclick="generarNumero()">
+                                <i class="fas fa-sync-alt me-1"></i>Generar Nuevo Número
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información del Cliente -->
+            <div class="card card-facturacion mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-user me-2"></i>Información del Cliente</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 cliente-field">
+                            <label class="form-label">Nombre o Razón Social</label>
+                            <input type="text" class="form-control input-factura" id="nombreCliente" placeholder="Nombre del cliente">
+                        </div>
+                        <div class="col-md-6 cliente-field">
+                            <label class="form-label">Identificación</label>
+                            <input type="text" class="form-control input-factura" id="identificacionCliente" placeholder="Cédula/RUC">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 cliente-field">
+                            <label class="form-label">Teléfono</label>
+                            <input type="tel" class="form-control input-factura" id="telefonoCliente" placeholder="Teléfono">
+                        </div>
+                        <div class="col-md-6 cliente-field">
+                            <label class="form-label">Correo Electrónico</label>
+                            <input type="email" class="form-control input-factura" id="emailCliente" placeholder="correo@ejemplo.com">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 cliente-field">
+                            <label class="form-label">Dirección</label>
+                            <textarea class="form-control input-factura textarea-observaciones" id="direccionCliente" rows="2" placeholder="Dirección completa"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Productos -->
+            <div class="card card-facturacion mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-boxes me-2"></i>Productos</h5>
+                    <button class="btn btn-sm btn-outline-primary btn-hover-effect" data-bs-toggle="modal" data-bs-target="#modalProductos">
+                        <i class="fas fa-search me-1"></i>Buscar Productos
+                    </button>
+                </div>
+                <div class="card-body scroll-personalizado">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-productos" id="tablaProductos">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="10%">Código</th>
+                                    <th width="35%">Descripción</th>
+                                    <th width="10%">Cantidad</th>
+                                    <th width="15%">Precio Unit.</th>
+                                    <th width="15%">Subtotal</th>
+                                    <th width="15%">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="listaProductos" class="factura-con-productos">
+                                <!-- Los productos se agregarán aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Mensaje cuando no hay productos -->
+                    <div id="mensajeSinProductos" class="mensaje-sin-productos factura-vacia">
+                        <i class="fas fa-shopping-cart fa-3x mb-3"></i>
+                        <p class="text-muted">No hay productos agregados. Busque y agregue productos.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna derecha - Resumen y totales -->
+        <div class="col-md-4">
+            <!-- Resumen de la factura -->
+            <div class="card card-facturacion mb-4 resumen-panel">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-calculator me-2"></i>Resumen de la Factura</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Observaciones</label>
+                        <textarea class="form-control input-factura textarea-observaciones" id="observaciones" rows="3" placeholder="Observaciones adicionales..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Forma de Pago</label>
+                        <select class="form-select forma-pago-select input-factura" id="formaPago">
+                            <option value="efectivo" selected>Efectivo</option>
+                            <option value="tarjeta">Tarjeta de Crédito/Débito</option>
+                            <option value="transferencia">Transferencia</option>
+                            <option value="cheque">Cheque</option>
+                        </select>
+                    </div>
+
+                    <!-- Totales -->
+                    <div class="resumen-totales sombra-suave">
+                        <div class="total-line">
+                            <span class="total-label">Subtotal:</span>
+                            <span class="total-valor" id="subtotal">$0.00</span>
+                        </div>
+                        <div class="total-line">
+                            <span class="total-label">IVA (12%):</span>
+                            <span class="total-valor" id="iva">$0.00</span>
+                        </div>
+                        <div class="total-line">
+                            <span class="total-label">Descuento:</span>
+                            <div class="input-group input-group-sm descuento-input">
+                                <input type="number" class="form-control input-factura" id="descuentoPorcentaje" value="0" min="0" max="100">
+                                <span class="input-group-text">%</span>
+                            </div>
+                            <span class="total-valor" id="descuentoMonto">$0.00</span>
+                        </div>
+                        <hr class="my-2">
+                        <div class="total-line total-line-grande">
+                            <span class="total-label">Total:</span>
+                            <span class="total-valor text-primary" id="total">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="card card-facturacion sombra-media">
+                <div class="card-body">
+                    <div class="d-grid gap-3">
+                        <button class="btn btn-danger btn-lg btn-accion-principal btn-hover-effect" onclick="limpiarFactura()">
+                            <i class="fas fa-trash-alt me-2"></i>Limpiar Todo
+                        </button>
+
+                        <button class="btn btn-success btn-lg btn-accion-principal btn-hover-effect" onclick="imprimirTicket()">
+                            <i class="fas fa-print me-2"></i>Imprimir Ticket
+                        </button>
+
+                        <button class="btn btn-primary btn-lg btn-accion-principal btn-hover-effect" onclick="guardarFactura()">
+                            <i class="fas fa-save me-2"></i>Guardar Factura
+                        </button>
+                    </div>
+
+                    <div class="mt-3 text-center">
+                        <small class="text-muted">Factura lista para ser procesada</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para buscar productos -->
+<div class="modal fade modal-productos" id="modalProductos" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content transicion-suave">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-search me-2"></i>Buscar Productos</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body scroll-personalizado">
+                <div class="row mb-3">
+                    <div class="col-md-8">
+                        <input type="text" class="form-control input-factura" id="buscarProductoModal" placeholder="Buscar por código o nombre...">
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-primary w-100 btn-hover-effect" onclick="buscarProductos()">
+                            <i class="fas fa-search me-1"></i>Buscar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Producto</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultadosBusqueda" class="resultados-busqueda">
+                            <!-- Resultados de búsqueda -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-hover-effect" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para cantidad -->
+<div class="modal fade modal-cantidad" id="modalCantidad" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content transicion-suave">
+            <div class="modal-header">
+                <h5 class="modal-title">Seleccionar Cantidad</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Cantidad</label>
+                    <input type="number" class="form-control input-factura" id="cantidadProducto" value="1" min="1" step="1">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Producto: <span id="nombreProductoSeleccionado"></span></label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-hover-effect" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary btn-hover-effect" onclick="agregarProductoSeleccionado()">Agregar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // El mismo JavaScript que antes, pero ahora usa las clases CSS que definimos
+        const productos = [
+            { id: 1, codigo: "PROD001", nombre: "Laptop HP 15-dw1024la", descripcion: "Laptop HP 15.6 pulgadas", precio: 899.99, stock: 10, categoria: "Electrónica" },
+            { id: 2, codigo: "PROD002", nombre: "Mouse Inalámbrico Logitech", descripcion: "Mouse inalámbrico Logitech M185", precio: 25.50, stock: 50, categoria: "Accesorios" },
+            { id: 3, codigo: "PROD003", nombre: "Teclado Mecánico Redragon", descripcion: "Teclado mecánico Redragon K552", precio: 75.00, stock: 15, categoria: "Accesorios" },
+            { id: 4, codigo: "PROD004", nombre: "Monitor 24\" Samsung", descripcion: "Monitor Samsung 24 pulgadas Full HD", precio: 199.99, stock: 8, categoria: "Electrónica" },
+            { id: 5, codigo: "PROD005", nombre: "Impresora Láser HP", descripcion: "Impresora láser HP LaserJet Pro", precio: 299.99, stock: 5, categoria: "Oficina" },
+            { id: 6, codigo: "PROD006", nombre: "Disco Duro Externo 1TB", descripcion: "Disco duro externo Seagate 1TB", precio: 89.99, stock: 20, categoria: "Almacenamiento" },
+            { id: 7, codigo: "PROD007", nombre: "Memoria USB 64GB", descripcion: "Memoria USB Kingston 64GB", precio: 19.99, stock: 100, categoria: "Almacenamiento" },
+            { id: 8, codigo: "PROD008", nombre: "Router WiFi TP-Link", descripcion: "Router WiFi TP-Link Archer C6", precio: 59.99, stock: 12, categoria: "Redes" }
+        ];
+
+        let productosFactura = [];
+        let productoSeleccionado = null;
+        let numeroFactura = 1;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const fecha = new Date();
+            document.getElementById('fechaActual').textContent = fecha.toLocaleDateString('es-ES');
+            generarNumero();
+            configurarEventos();
+            actualizarResumen();
+        });
+
+        function configurarEventos() {
+            document.getElementById('buscarProductoModal').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') buscarProductos();
+            });
+
+            document.getElementById('descuentoPorcentaje').addEventListener('input', actualizarResumen);
+
+            document.querySelectorAll('input[name="tipoDocumento"]').forEach(radio => {
+                radio.addEventListener('change', actualizarNumeroDocumento);
+            });
+        }
+
+        function buscarProductos() {
+            const busqueda = document.getElementById('buscarProductoModal').value.toLowerCase();
+            const resultados = document.getElementById('resultadosBusqueda');
+            resultados.innerHTML = '';
+
+            let productosFiltrados = productos;
+
+            if (busqueda.trim() !== '') {
+                productosFiltrados = productos.filter(p =>
+                    p.codigo.toLowerCase().includes(busqueda) ||
+                    p.nombre.toLowerCase().includes(busqueda) ||
+                    p.descripcion.toLowerCase().includes(busqueda)
+                );
+            }
+
+            if (productosFiltrados.length === 0) {
+                resultados.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-3">
+                            <i class="fas fa-search me-2"></i>No se encontraron productos
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            productosFiltrados.forEach(producto => {
+                const row = document.createElement('tr');
+                row.className = 'producto-item';
+                row.innerHTML = `
+                    <td>${producto.codigo}</td>
+                    <td>
+                        <strong>${producto.nombre}</strong><br>
+                        <small class="text-muted">${producto.descripcion}</small>
+                    </td>
+                    <td>$${producto.precio.toFixed(2)}</td>
+                    <td>${producto.stock}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary btn-accion-tabla" onclick="seleccionarProducto(${producto.id})">
+                            <i class="fas fa-plus"></i> Agregar
+                        </button>
+                    </td>
+                `;
+                resultados.appendChild(row);
+            });
+        }
+
+        function seleccionarProducto(id) {
+            productoSeleccionado = productos.find(p => p.id === id);
+            if (productoSeleccionado) {
+                document.getElementById('nombreProductoSeleccionado').textContent = productoSeleccionado.nombre;
+                document.getElementById('cantidadProducto').value = 1;
+                document.getElementById('cantidadProducto').max = productoSeleccionado.stock;
+
+                const modal = new bootstrap.Modal(document.getElementById('modalCantidad'));
+                modal.show();
+            }
+        }
+
+        function agregarProductoSeleccionado() {
+            if (!productoSeleccionado) return;
+
+            const cantidad = parseInt(document.getElementById('cantidadProducto').value) || 1;
+            const index = productosFactura.findIndex(p => p.id === productoSeleccionado.id);
+
+            if (index !== -1) {
+                productosFactura[index].cantidad += cantidad;
+            } else {
+                productosFactura.push({
+                    ...productoSeleccionado,
+                    cantidad: cantidad
+                });
+            }
+
+            bootstrap.Modal.getInstance(document.getElementById('modalCantidad')).hide();
+            bootstrap.Modal.getInstance(document.getElementById('modalProductos')).hide();
+            document.getElementById('buscarProductoModal').value = '';
+
+            // Agregar clase de animación
+            const container = document.querySelector('.card-facturacion:has(#listaProductos)');
+            container.classList.add('producto-agregado');
+            setTimeout(() => container.classList.remove('producto-agregado'), 300);
+
+            actualizarTablaProductos();
+            actualizarResumen();
+        }
+
+        function actualizarTablaProductos() {
+            const tbody = document.getElementById('listaProductos');
+            tbody.innerHTML = '';
+
+            if (productosFactura.length === 0) {
+                document.getElementById('mensajeSinProductos').parentElement.classList.add('factura-vacia');
+                document.getElementById('mensajeSinProductos').parentElement.classList.remove('factura-con-productos');
+                return;
+            }
+
+            document.getElementById('mensajeSinProductos').parentElement.classList.remove('factura-vacia');
+            document.getElementById('mensajeSinProductos').parentElement.classList.add('factura-con-productos');
+
+            productosFactura.forEach((producto, index) => {
+                const subtotal = producto.precio * producto.cantidad;
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${producto.codigo}</td>
+                    <td>
+                        <strong>${producto.nombre}</strong><br>
+                        <small class="text-muted">${producto.descripcion}</small>
+                    </td>
+                    <td>
+                        <input type="number"
+                               class="form-control cantidad-input input-factura"
+                               value="${producto.cantidad}"
+                               min="1"
+                               max="${producto.stock}"
+                               onchange="actualizarCantidad(${index}, this.value)">
+                    </td>
+                    <td>
+                        <div class="input-group input-group-sm precio-input">
+                            <span class="input-group-text">$</span>
+                            <input type="number"
+                                   class="form-control input-factura"
+                                   value="${producto.precio.toFixed(2)}"
+                                   step="0.01"
+                                   onchange="actualizarPrecio(${index}, this.value)">
+                        </div>
+                    </td>
+                    <td>$${subtotal.toFixed(2)}</td>
+                    <td>
+                        <button class="btn btn-sm btn-danger btn-accion-tabla" onclick="eliminarProducto(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function actualizarCantidad(index, nuevaCantidad) {
+            const cantidad = parseInt(nuevaCantidad) || 1;
+            const stock = productosFactura[index].stock;
+
+            if (cantidad < 1) {
+                productosFactura[index].cantidad = 1;
+            } else if (cantidad > stock) {
+                productosFactura[index].cantidad = stock;
+                alert(`Solo hay ${stock} unidades disponibles`);
+            } else {
+                productosFactura[index].cantidad = cantidad;
+            }
+
+            actualizarTablaProductos();
+            actualizarResumen();
+        }
+
+        function actualizarPrecio(index, nuevoPrecio) {
+            const precio = parseFloat(nuevoPrecio) || 0;
+            if (precio >= 0) {
+                productosFactura[index].precio = precio;
+                actualizarTablaProductos();
+                actualizarResumen();
+            }
+        }
+
+        function eliminarProducto(index) {
+            if (confirm('¿Eliminar este producto de la factura?')) {
+                productosFactura.splice(index, 1);
+                actualizarTablaProductos();
+                actualizarResumen();
+            }
+        }
+
+        function actualizarResumen() {
+            let subtotal = 0;
+            productosFactura.forEach(item => {
+                subtotal += item.precio * item.cantidad;
+            });
+
+            const porcentajeDescuento = parseFloat(document.getElementById('descuentoPorcentaje').value) || 0;
+            const descuento = subtotal * (porcentajeDescuento / 100);
+            const iva = (subtotal - descuento) * 0.12;
+            const total = subtotal - descuento + iva;
+
+            document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('iva').textContent = `$${iva.toFixed(2)}`;
+            document.getElementById('descuentoMonto').textContent = `$${descuento.toFixed(2)}`;
+            document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+        }
+
+        function generarNumero() {
+            numeroFactura++;
+            const tipo = document.querySelector('input[name="tipoDocumento"]:checked').value;
+            const prefijo = tipo === 'ticket' ? 'TKT' : 'FAC';
+            document.getElementById('numeroFactura').textContent = `${prefijo}-${numeroFactura.toString().padStart(3, '0')}`;
+
+            // Aplicar clase según tipo
+            const badge = document.querySelector('.badge-factura');
+            badge.className = tipo === 'ticket' ? 'badge badge-factura badge-ticket fs-6' : 'badge badge-factura badge-factura-doc fs-6';
+        }
+
+        function actualizarNumeroDocumento() {
+            const tipo = document.querySelector('input[name="tipoDocumento"]:checked').value;
+            const prefijo = tipo === 'ticket' ? 'TKT' : 'FAC';
+            document.getElementById('numeroFactura').textContent = `${prefijo}-${numeroFactura.toString().padStart(3, '0')}`;
+
+            const badge = document.querySelector('.badge-factura');
+            badge.className = tipo === 'ticket' ? 'badge badge-factura badge-ticket fs-6' : 'badge badge-factura badge-factura-doc fs-6';
+        }
+
+        function limpiarFactura() {
+            if (productosFactura.length === 0 &&
+                !document.getElementById('nombreCliente').value &&
+                !document.getElementById('identificacionCliente').value) {
+                return;
+            }
+
+            if (confirm('¿Está seguro de limpiar toda la factura actual?')) {
+                productosFactura = [];
+                actualizarTablaProductos();
+
+                document.getElementById('nombreCliente').value = '';
+                document.getElementById('identificacionCliente').value = '';
+                document.getElementById('telefonoCliente').value = '';
+                document.getElementById('emailCliente').value = '';
+                document.getElementById('direccionCliente').value = '';
+                document.getElementById('observaciones').value = '';
+                document.getElementById('descuentoPorcentaje').value = 0;
+
+                generarNumero();
+                actualizarResumen();
+
+                alert('Factura limpiada correctamente');
+            }
+        }
+
+        function imprimirTicket() {
+            if (productosFactura.length === 0) {
+                alert('Agregue al menos un producto para imprimir el ticket');
+                return;
+            }
+
+            const tipo = document.querySelector('input[name="tipoDocumento"]:checked').value;
+            const nombre = tipo === 'ticket' ? 'Ticket' : 'Factura';
+
+            let contenido = `
+                <div style="font-family: 'Courier New', monospace; max-width: 300px;">
+                    <h4 style="text-align: center; margin-bottom: 10px;">SISTEMA DE FACTURACIÓN</h4>
+                    <hr>
+                    <p style="text-align: center;">
+                        <strong>${nombre}</strong><br>
+                        ${document.getElementById('numeroFactura').textContent}<br>
+                        Fecha: ${new Date().toLocaleDateString('es-ES')}
+                    </p>
+                    <hr>
+            `;
+
+            if (tipo === 'factura') {
+                const cliente = document.getElementById('nombreCliente').value;
+                const identificacion = document.getElementById('identificacionCliente').value;
+                if (cliente || identificacion) {
+                    contenido += `
+                        <p><strong>CLIENTE:</strong></p>
+                        <p>${cliente || 'Consumidor Final'}<br>
+                        ${identificacion ? 'ID: ' + identificacion : ''}</p>
+                        <hr>
+                    `;
+                }
+            }
+
+            contenido += `<p><strong>PRODUCTOS:</strong></p>`;
+            productosFactura.forEach(item => {
+                contenido += `
+                    <p style="margin-bottom: 5px;">
+                        ${item.nombre}<br>
+                        ${item.cantidad} x $${item.precio.toFixed(2)} = $${(item.cantidad * item.precio).toFixed(2)}
+                    </p>
+                `;
+            });
+
+            contenido += `
+                <hr>
+                <p style="text-align: right;">
+                    Subtotal: $${document.getElementById('subtotal').textContent.replace('$', '')}<br>
+                    Descuento: $${document.getElementById('descuentoMonto').textContent.replace('$', '')}<br>
+                    IVA: $${document.getElementById('iva').textContent.replace('$', '')}<br>
+                    <strong>TOTAL: $${document.getElementById('total').textContent.replace('$', '')}</strong>
+                </p>
+                <hr>
+                <p style="text-align: center; font-size: 12px;">
+                    ¡Gracias por su compra!<br>
+                    ${document.getElementById('observaciones').value || ''}
+                </p>
+            `;
+
+            const ventanaImpresion = window.open('', '_blank');
+            ventanaImpresion.document.write(`
+                <html>
+                <head>
+                    <title>Imprimir ${nombre}</title>
+                    <style>
+                        @media print {
+                            body { margin: 0; padding: 10px; }
+                            button { display: none; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${contenido}
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button onclick="window.print()" style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                            Imprimir
+                        </button>
+                        <button onclick="window.close()" style="padding: 10px 20px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; margin-left: 10px;">
+                            Cerrar
+                        </button>
+                    </div>
+                </body>
+                </html>
+            `);
+            ventanaImpresion.document.close();
+        }
+
+        function guardarFactura() {
+            if (productosFactura.length === 0) {
+                alert('Agregue al menos un producto para guardar la factura');
+                return;
+            }
+
+            const tipo = document.querySelector('input[name="tipoDocumento"]:checked').value;
+            const nombre = tipo === 'ticket' ? 'Ticket' : 'Factura';
+            const cliente = document.getElementById('nombreCliente').value || 'Consumidor Final';
+            const total = document.getElementById('total').textContent;
+
+            const factura = {
+                numero: document.getElementById('numeroFactura').textContent,
+                tipo: tipo,
+                fecha: new Date().toISOString(),
+                cliente: cliente,
+                productos: productosFactura,
+                subtotal: document.getElementById('subtotal').textContent,
+                iva: document.getElementById('iva').textContent,
+                descuento: document.getElementById('descuentoMonto').textContent,
+                total: total,
+                formaPago: document.getElementById('formaPago').value,
+                observaciones: document.getElementById('observaciones').value
+            };
+
+            const facturasGuardadas = JSON.parse(localStorage.getItem('facturas')) || [];
+            facturasGuardadas.push(factura);
+            localStorage.setItem('facturas', JSON.stringify(facturasGuardadas));
+
+            alert(`${nombre} guardada exitosamente para ${cliente}\nTotal: ${total}`);
+
+            limpiarFactura();
+            generarNumero();
+        }
+
+        document.getElementById('modalProductos').addEventListener('shown.bs.modal', function() {
+            buscarProductos();
+        });
+    </script>
+}

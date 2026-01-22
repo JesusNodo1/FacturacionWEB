@@ -1,0 +1,236 @@
+﻿@page
+@model FacturacionWEB.Pages.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid p-3">
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1"><i class="fas fa-chart-line me-2"></i>Dashboard</h2>
+            <p class="text-muted mb-0">Resumen general de tu negocio</p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-light text-dark">
+                <i class="fas fa-calendar me-1"></i>@DateTime.Now.ToString("dd MMM yyyy")
+            </span>
+        </div>
+    </div>
+
+    <!-- Tarjetas de Estadísticas -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card border-start border-primary border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-muted small fw-bold">Ventas Hoy</h6>
+                            <h3 class="mb-0 text-primary">$2,060.00</h3>
+                            <div class="mt-2">
+                                <span class="badge bg-success bg-opacity-10 text-success">
+                                    <i class="fas fa-arrow-up me-1"></i>0%
+                                </span>
+                                <small class="text-muted ms-1">desde ayer</small>
+                            </div>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle">
+                            <i class="fas fa-dollar-sign fa-2x text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card border-start border-success border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-muted small fw-bold">Facturas Hoy</h6>
+                            <h3 class="mb-0 text-success">3</h3>
+                            <div class="mt-2">
+                                <small class="text-muted">0 facturas generadas</small>
+                            </div>
+                        </div>
+                        <div class="bg-success bg-opacity-10 p-3 rounded-circle">
+                            <i class="fas fa-file-invoice fa-2x text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card border-start border-warning border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-muted small fw-bold">Productos</h6>
+                            <h3 class="mb-0 text-warning">5</h3>
+                            <div class="mt-2">
+                                <small class="text-muted">Productos registrados</small>
+                            </div>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 p-3 rounded-circle">
+                            <i class="fas fa-boxes fa-2x text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card border-start border-info border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-muted small fw-bold">Clientes</h6>
+                            <h3 class="mb-0 text-info">0</h3>
+                            <div class="mt-2">
+                                <small class="text-muted">Clientes registrados</small>
+                            </div>
+                        </div>
+                        <div class="bg-info bg-opacity-10 p-3 rounded-circle">
+                            <i class="fas fa-users fa-2x text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfico y Acciones -->
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Ventas de los últimos 7 días</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Gráfico simple sin Chart.js -->
+                    <div class="sales-chart">
+                        <div class="d-flex align-items-end" style="height: 200px; gap: 15px;">
+                            @{
+                                var ventasSemanales = new[] { 120, 190, 300, 500, 200, 400, 350 };
+                                var dias = new[] { "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom" };
+                                var maxVenta = ventasSemanales.Max();
+                            }
+
+                            @for (int i = 0; i < ventasSemanales.Length; i++)
+                            {
+                                var altura = (ventasSemanales[i] / (double)maxVenta) * 100;
+                                <div class="d-flex flex-column align-items-center" style="flex: 1;">
+                                    <div class="bg-primary bg-opacity-25 rounded-top"
+                                         style="width: 100%; height: @(altura)%;
+                                                    transition: height 0.3s ease;">
+                                    </div>
+                                    <small class="mt-2 text-muted">@dias[i]</small>
+                                    <small class="fw-bold">$@ventasSemanales[i]</small>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Acciones Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-3">
+                        <a href="/Facturar" class="btn btn-primary btn-lg d-flex align-items-center justify-content-center">
+                            <i class="fas fa-file-invoice-dollar me-3 fa-lg"></i>
+                            <span>Nueva Factura</span>
+                        </a>
+
+                        <a href="/Productos" class="btn btn-success btn-lg d-flex align-items-center justify-content-center">
+                            <i class="fas fa-plus-circle me-3 fa-lg"></i>
+                            <span>Agregar Producto</span>
+                        </a>
+
+                        <a href="/Clientes" class="btn btn-info btn-lg d-flex align-items-center justify-content-center">
+                            <i class="fas fa-user-plus me-3 fa-lg"></i>
+                            <span>Nuevo Cliente</span>
+                        </a>
+
+                        <a href="/Reportes" class="btn btn-warning btn-lg d-flex align-items-center justify-content-center">
+                            <i class="fas fa-chart-pie me-3 fa-lg"></i>
+                            <span>Ver Reportes</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra de búsqueda flotante -->
+    <div class="position-fixed bottom-4 end-4">
+        <div class="input-group shadow-lg" style="width: 300px;">
+            <span class="input-group-text bg-white border-end-0">
+                <i class="fas fa-search text-muted"></i>
+            </span>
+            <input type="text" class="form-control border-start-0"
+                   placeholder="Buscar en el sistema...">
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .sales-chart .bg-primary {
+            transition: all 0.3s ease;
+        }
+
+            .sales-chart .bg-primary:hover {
+                background-color: rgba(13, 110, 253, 0.5) !important;
+                transform: scaleY(1.1);
+                transform-origin: bottom;
+            }
+
+        .btn-lg {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+            .btn-lg:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animar las barras del gráfico
+            const bars = document.querySelectorAll('.sales-chart .bg-primary');
+            bars.forEach((bar, index) => {
+                setTimeout(() => {
+                    bar.style.height = bar.parentElement.querySelector('.fw-bold').textContent.replace('$', '') + '%';
+                }, index * 100);
+            });
+
+            // Actualizar estadísticas automáticamente
+            function updateStats() {
+                const ahora = new Date();
+                const hora = ahora.getHours();
+                const minuto = ahora.getMinutes();
+
+                // Simular actualización de hora en el dashboard
+                const horaElement = document.querySelector('.badge.bg-light');
+                if (horaElement) {
+                    horaElement.innerHTML = `<i class="fas fa-clock me-1"></i>${hora.toString().padStart(2, '0')}:${minuto.toString().padStart(2, '0')}`;
+                }
+            }
+
+            // Actualizar cada minuto
+            setInterval(updateStats, 60000);
+            updateStats();
+        });
+    </script>
+}

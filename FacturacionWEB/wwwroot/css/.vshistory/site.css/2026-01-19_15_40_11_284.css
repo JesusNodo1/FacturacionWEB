@@ -1,0 +1,251 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap');
+
+/*Colors*/
+:root {
+    --background-color: white;
+    --text-title-color: #053D4E;
+    --text-color: #32363B;
+    --icon-color: #32363B;
+    --icon-menu-color: #707780;
+    --menu-color: #707780;
+    --text-selected-color: #355CC0;
+    --background-selected: #EBF0FF;
+    --background-hover: #F7F9FA;
+    --border-color: #E6E9ED;
+}
+/*Global styles*/
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Nunito Sans", sans-serif;
+}
+/*Body*/
+body {
+    width: 100%;
+    height: 100vh;
+}
+/*Header*/
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px; /* antes probablemente tenías más */
+    height: 60px; /* bajamos la altura */
+    background-color: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05); /* sutil sombra */
+}
+/*Left Section*/
+.left {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.4rem;
+}
+
+/*Menu*/
+.menu-container {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.menu {
+    width: 1.5rem;
+    height: 1.5rem; /* antes 37%, esto es fijo */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+    .menu div {
+        width: 100%;
+        height: 0.15rem;
+        background-color: var(--menu-color);
+        transition: all 0.2s ease;
+    }
+
+    .menu.menu-toggle div:first-child {
+        width: 40%;
+        transform: rotate(-35deg) translate(-30%,175%);
+    }
+
+    .menu.menu-toggle div:last-child {
+        width: 40%;
+        transform: rotate(35deg) translate(-30%,-160%);
+    }
+/*Brand*/
+.brand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+    .brand .logo {
+        height: 50px; /* ajustá el tamaño del logo si es necesario */
+    }
+
+    .brand .name {
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: var(--text-title-color);
+    }
+
+/*Right Section*/
+.right {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.6rem;
+}
+
+    .right a {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 0.5rem;
+        transition: background-color 0.2s ease;
+    }
+
+        .right a:hover {
+            background-color: var(--background-hover);
+        }
+
+    .right img {
+        width: 1.5rem;
+        margin: 0.5rem;
+    }
+
+    .right .user {
+        width: 2.1rem;
+        border-radius: 50%;
+    }
+/*Sidebar*/
+.sidebar {
+    margin-top: 4rem;
+    width: 4rem;
+    height: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    padding: 1.1rem 0;
+    border-right: 1px solid var(--border-color);
+    overflow-y: auto;
+    background-color: var(--background-color);
+    transition: width 0.5s ease;
+}
+
+    .sidebar.menu-toggle {
+        width: 18.75rem;
+    }
+
+    .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 1.3rem;
+        padding: 0.9rem 0.7rem;
+        text-decoration: none;
+        margin: 0 0.5rem;
+        border-radius: 0.5rem;
+        white-space: nowrap;
+        overflow: hidden;
+        color: var(--text-color);
+    }
+
+        .sidebar a:hover {
+            background-color: var(--background-hover)
+        }
+
+        .sidebar a.selected {
+            color: var(--text-selected-color);
+            background-color: var(--background-selected);
+        }
+
+        .sidebar a.search {
+            padding: 1rem 0.7rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 0.2rem;
+        }
+
+    .sidebar img {
+        width: 1.6rem;
+    }
+/*main*/
+main {
+    margin-top: 0rem;
+    margin-left: 4rem;
+    padding: 0.5rem;
+    transition: margin-left 0.5s ease;
+}
+
+    main.menu-toggle {
+        margin-left: 18.75rem;
+    }
+/*Responsive*/
+@media (max-width:500px) {
+    .right .icons-header {
+        display: none;
+    }
+
+    .sidebar {
+        width: 0;
+    }
+
+    main {
+        margin-left: 0;
+    }
+
+        main.menu-toggle {
+            margin-left: 0;
+        }
+
+    .menu.menu-toggle div:first-child {
+        width: 100%;
+        transform: rotate(-45deg) translate(-0.2rem,0.3rem);
+    }
+
+    .menu.menu-toggle div:nth-child(2) {
+        opacity: 0;
+    }
+
+    .menu.menu-toggle div:last-child {
+        width: 100%;
+        transform: rotate(45deg) translate(-0.2rem,-0.3rem);
+    }
+}
+
+
+
+.sidebar nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+    .sidebar nav ul li a {
+        display: flex;
+        align-items: center;
+        gap: 10px; /* espacio entre ícono y texto */
+        padding: 10px 15px;
+        text-decoration: none;
+        color: #333;
+        font-size: 16px;
+        transition: background 0.2s ease;
+    }
+
+        .sidebar nav ul li a:hover {
+            background-color: #e0e0e0;
+            border-radius: 5px;
+        }
+
+
+    .sidebar nav ul li {
+        margin-bottom: 12px; /* espacio entre ítems */
+    }
+
+        .sidebar nav ul li:last-child {
+            margin-bottom: 0;
+        }

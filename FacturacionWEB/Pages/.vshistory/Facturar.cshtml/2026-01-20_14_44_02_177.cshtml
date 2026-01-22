@@ -1,0 +1,595 @@
+﻿@page
+@model FacturacionWEB.Pages.FacturarModel
+@{
+    ViewData["Title"] = "Cobrar Factura";
+}
+
+<div class="container-fluid p-2 p-md-3">
+    <!-- Encabezado -->
+    <div class="invoice-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h4 class="mb-0"><i class="fas fa-cash-register"></i> Cobrar Factura</h4>
+            <div class="badge bg-secondary" id="numeroFactura">TKT-001</div>
+        </div>
+        <div class="text-muted small" id="fechaActual"></div>
+    </div>
+
+    <!-- Resumen de productos -->
+    <div class="card mb-3">
+        <div class="card-header py-2">
+            <h6 class="mb-0"><i class="fas fa-receipt"></i> Resumen de Compra</h6>
+        </div>
+        <div class="card-body p-2 custom-scrollbar">
+            <div id="resumenProductos">
+                <!-- Productos cargados del carrito -->
+            </div>
+            <div class="totals-container">
+                <div class="totals-row">
+                    <div class="fw-bold">Subtotal:</div>
+                    <div id="subtotal">0 Gs.</div>
+                </div>
+                <div class="totals-row">
+                    <div class="fw-bold">IVA (12%):</div>
+                    <div id="iva">0 Gs.</div>
+                </div>
+                <div class="totals-row total-grande">
+                    <div class="fw-bold">Total:</div>
+                    <div class="text-primary" id="total">0 Gs.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información del cliente (SOLO PARA FACTURA) -->
+    <div class="client-info-section" id="clienteInfoSection" style="display: none;">
+        <div class="mb-2">
+            <label class="form-label small">Tipo de Documento</label>
+            <div class="btn-group w-100" role="group">
+                <input type="radio" class="btn-check" name="tipoDocumentoCliente" id="ruc" value="ruc">
+                <label class="btn btn-outline-secondary btn-sm touch-target" for="ruc">
+                    RUC
+                </label>
+                <input type="radio" class="btn-check" name="tipoDocumentoCliente" id="ci" value="ci" checked>
+                <label class="btn btn-outline-secondary btn-sm touch-target" for="ci">
+                    C.I.
+                </label>
+            </div>
+        </div>
+
+        <!-- Sección RUC -->
+        <div id="seccionRUC" style="display: none;">
+            <div class="mb-2">
+                <label class="form-label small">RUC</label>
+                <div class="input-group input-group-sm">
+                    <input type="text" class="form-control input-sm-mobile" id="rucCliente" placeholder="1234567-8" maxlength="12">
+                    <button class="btn btn-outline-primary" type="button" id="btnConsultarRUC" onclick="consultarRUC()">
+                        <i class="fas fa-search"></i> Consultar
+                    </button>
+                </div>
+                <small class="text-muted">Ingrese RUC y presione Consultar</small>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small">Razón Social</label>
+                <input type="text" class="form-control form-control-sm input-sm-mobile" id="razonSocial" placeholder="Razón Social" readonly>
+            </div>
+        </div>
+
+        <!-- Sección CI -->
+        <div id="seccionCI">
+            <div class="mb-2">
+                <label class="form-label small">Cédula de Identidad</label>
+                <input type="text" class="form-control form-control-sm input-sm-mobile" id="ciCliente" placeholder="1.234.567">
+            </div>
+            <div class="mb-2">
+                <label class="form-label small">Nombre Completo / Razón Social</label>
+                <input type="text" class="form-control form-control-sm input-sm-mobile" id="nombreCliente" placeholder="Nombre completo">
+            </div>
+        </div>
+
+        <!-- Información de contacto (para ambos) -->
+        <div class="mb-2">
+            <label class="form-label small">Correo Electrónico</label>
+            <input type="email" class="form-control form-control-sm input-sm-mobile" id="emailCliente" placeholder="correo@ejemplo.com">
+        </div>
+    </div>
+
+    <!-- Forma de pago -->
+    <div class="payment-section">
+        <div class="mb-2">
+            <label class="form-label small">Forma de Pago</label>
+            <select class="form-select select-sm-mobile" id="formaPago">
+                <option value="efectivo">Efectivo</option>
+                <option value="tarjeta">Tarjeta de Crédito/Débito</option>
+                <option value="transferencia">Transferencia Bancaria</option>
+                <option value="cheque">Cheque</option>
+            </select>
+        </div>
+
+        <!-- Sección Efectivo -->
+        <div id="efectivoSection">
+            <div class="mb-2">
+                <label class="form-label small">Efectivo Recibido (Gs.)</label>
+                <input type="number" class="form-control form-control-sm input-sm-mobile" id="efectivoRecibido" value="0" min="0" step="1000">
+            </div>
+            <div class="mb-2">
+                <label class="form-label small">Cambio</label>
+                <div class="fw-bold text-success" id="cambio">0 Gs.</div>
+            </div>
+        </div>
+
+        <!-- Sección Tarjeta/Transferencia para Número de Comprobante -->
+        <div id="comprobanteSection" style="display: none;">
+            <div class="mb-2">
+                <label class="form-label small">Número de Comprobante</label>
+                <input type="text" class="form-control form-control-sm input-sm-mobile" id="numeroComprobante" placeholder="Ej: 001-001-0001234">
+                <small class="text-muted" id="comprobanteHelp">Número de comprobante de la transacción</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información de Facturación (SOLO PARA FACTURA) -->
+    <div class="invoice-info-section" id="invoiceInfoSection" style="display: none;">
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <label class="form-label small">Punto de Expedición</label>
+                <select class="form-select select-sm-mobile" id="puntoExpedicion">
+                    <option value="001">001 - Casa Central</option>
+                    <option value="002">002 - Sucursal 1</option>
+                    <option value="003">003 - Sucursal 2</option>
+                </select>
+            </div>
+            <div class="col-md-6 mb-2">
+                <label class="form-label small">Número de Timbrado</label>
+                <input type="text" class="form-control form-control-sm input-sm-mobile" id="numeroTimbrado" value="12345678" readonly>
+                <small class="text-muted">Válido hasta: 31/12/2024</small>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <label class="form-label small">Inicio de Actividades</label>
+                <input type="text" class="form-control form-control-sm input-sm-mobile" id="inicioActividades" value="01/01/2020" readonly>
+            </div>
+            <div class="col-md-6 mb-2">
+                <label class="form-label small">DV Emisor</label>
+                <input type="text" class="form-control form-control-sm input-sm-mobile" id="dvEmisor" value="4" readonly>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="fixed-bottom-actions no-print">
+        <div class="row g-2">
+            <div class="col-6">
+                <button class="btn btn-outline-secondary w-100 touch-target" onclick="volverAProductos()">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </button>
+            </div>
+            <div class="col-6">
+                <button class="btn btn-primary w-100 touch-target" onclick="finalizarVenta()">
+                    <i class="fas fa-check"></i> Cobrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Función para formatear guaraníes
+        function formatGuaranies(precio) {
+            return precio.toLocaleString('es-PY') + ' Gs.';
+        }
+
+        // Función para parsear guaraníes
+        function parseGuaranies(str) {
+            return parseInt(str.replace(/[^\d]/g, '')) || 0;
+        }
+
+        // Datos de ejemplo para RUC (simulación de API)
+        const datosRUC = {
+            "80012345-1": {
+                razonSocial: "EMPRESA S.A.",
+                direccion: "Av. Principal 123, Asunción",
+                actividad: "Comercio al por mayor"
+            },
+            "1234567-8": {
+                razonSocial: "COMERCIAL PARAGUAYA S.R.L.",
+                direccion: "Calle Comercio 456, Ciudad del Este",
+                actividad: "Venta de electrónica"
+            },
+            "4567890-2": {
+                razonSocial: "DISTRIBUIDORA DEL PARAGUAY",
+                direccion: "Ruta 2 KM 12, San Lorenzo",
+                actividad: "Distribución"
+            }
+        };
+
+        let productos = [];
+        let totalFactura = 0;
+        let numeroFactura = 1;
+        let esFactura = false;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cargar productos del carrito
+            const carritoGuardado = localStorage.getItem('carritoFactura');
+            const totalGuardado = localStorage.getItem('totalFactura');
+            
+            if (!carritoGuardado || !totalGuardado) {
+                alert('No hay productos seleccionados');
+                window.location.href = '/SeleccionarProductos';
+                return;
+            }
+            
+            productos = JSON.parse(carritoGuardado);
+            totalFactura = parseGuaranies(totalGuardado);
+            
+            // Fecha actual
+            const hoy = new Date();
+            document.getElementById('fechaActual').textContent = hoy.toLocaleDateString('es-ES');
+            
+            // Generar número de factura aleatorio
+            numeroFactura = Math.floor(Math.random() * 1000) + 1;
+            
+            // Configurar eventos
+            configurarEventos();
+            
+            // Mostrar resumen y calcular totales
+            mostrarResumenProductos();
+            calcularTotales();
+            
+            // Configurar tipo de documento inicial (Ticket)
+            actualizarTipoDocumento();
+        });
+
+        function configurarEventos() {
+            // Evento para cambiar entre Ticket y Factura
+            document.querySelectorAll('input[name="tipoDocumento"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    esFactura = this.value === 'factura';
+                    actualizarTipoDocumento();
+                    actualizarNumeroDocumento();
+                });
+            });
+
+            // Evento para cambiar entre RUC y CI
+            document.querySelectorAll('input[name="tipoDocumentoCliente"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const esRUC = this.value === 'ruc';
+                    document.getElementById('seccionRUC').style.display = esRUC ? 'block' : 'none';
+                    document.getElementById('seccionCI').style.display = esRUC ? 'none' : 'block';
+                    
+                    if (esRUC) {
+                        document.getElementById('rucCliente').focus();
+                    } else {
+                        document.getElementById('ciCliente').focus();
+                    }
+                });
+            });
+
+            // Evento para cambio de forma de pago
+            document.getElementById('formaPago').addEventListener('change', function() {
+                const formaPago = this.value;
+                const esEfectivo = formaPago === 'efectivo';
+                const necesitaComprobante = formaPago === 'tarjeta' || formaPago === 'transferencia';
+                
+                document.getElementById('efectivoSection').style.display = esEfectivo ? 'block' : 'none';
+                document.getElementById('comprobanteSection').style.display = necesitaComprobante ? 'block' : 'none';
+                
+                if (necesitaComprobante) {
+                    document.getElementById('comprobanteHelp').textContent = 
+                        formaPago === 'tarjeta' ? 'Número de aprobación de tarjeta' : 'Número de transferencia';
+                    document.getElementById('numeroComprobante').placeholder = 
+                        formaPago === 'tarjeta' ? 'Ej: AP123456' : 'Ej: TRF-001-2023';
+                }
+                
+                if (!esEfectivo) {
+                    document.getElementById('efectivoRecibido').value = 0;
+                }
+                calcularCambio();
+            });
+
+            // Evento para calcular cambio cuando se ingresa efectivo
+            document.getElementById('efectivoRecibido').addEventListener('input', calcularCambio);
+
+            // Evento para consultar RUC automáticamente al cambiar
+            document.getElementById('rucCliente').addEventListener('blur', function() {
+                if (this.value.trim().length >= 8) {
+                    consultarRUC();
+                }
+            });
+        }
+
+        function actualizarTipoDocumento() {
+            const esFactura = document.getElementById('factura').checked;
+            
+            // Mostrar/ocultar secciones según tipo de documento
+            document.getElementById('clienteInfoSection').style.display = esFactura ? 'block' : 'none';
+            document.getElementById('invoiceInfoSection').style.display = esFactura ? 'block' : 'none';
+            
+            // Actualizar placeholder de email
+            if (esFactura) {
+                document.getElementById('emailCliente').placeholder = "correo@ejemplo.com (para envío de factura)";
+            } else {
+                document.getElementById('emailCliente').placeholder = "correo@ejemplo.com (opcional)";
+            }
+            
+            // Resetear campos de cliente al cambiar de tipo
+            if (!esFactura) {
+                document.getElementById('nombreCliente').value = '';
+                document.getElementById('ciCliente').value = '';
+                document.getElementById('rucCliente').value = '';
+                document.getElementById('razonSocial').value = '';
+                document.getElementById('emailCliente').value = '';
+            }
+        }
+
+        function actualizarNumeroDocumento() {
+            const tipo = document.querySelector('input[name="tipoDocumento"]:checked').value;
+            const prefijo = tipo === 'ticket' ? 'TKT' : 'FAC';
+            document.getElementById('numeroFactura').textContent = `${prefijo}-${numeroFactura.toString().padStart(4, '0')}`;
+            
+            // Actualizar clase del badge
+            const badge = document.getElementById('numeroFactura');
+            badge.className = tipo === 'ticket' ? 'badge bg-secondary' : 'badge bg-primary';
+        }
+
+        function mostrarResumenProductos() {
+            const container = document.getElementById('resumenProductos');
+            container.innerHTML = '';
+            
+            productos.forEach(producto => {
+                const subtotal = producto.precio * producto.cantidad;
+                const div = document.createElement('div');
+                div.className = 'product-summary-item';
+                div.innerHTML = `
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="fw-bold">${producto.nombre}</div>
+                            <div class="small text-muted">${producto.cantidad} x ${formatGuaranies(producto.precio)}</div>
+                        </div>
+                        <div class="fw-bold">${formatGuaranies(subtotal)}</div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function calcularTotales() {
+            const subtotal = totalFactura / 1.12;
+            const iva = totalFactura - subtotal;
+            
+            document.getElementById('subtotal').textContent = formatGuaranies(subtotal);
+            document.getElementById('iva').textContent = formatGuaranies(iva);
+            document.getElementById('total').textContent = formatGuaranies(totalFactura);
+            
+            calcularCambio();
+        }
+
+        function calcularCambio() {
+            const formaPago = document.getElementById('formaPago').value;
+            
+            if (formaPago === 'efectivo') {
+                const efectivo = parseFloat(document.getElementById('efectivoRecibido').value) || 0;
+                const cambio = efectivo - totalFactura;
+                
+                document.getElementById('cambio').textContent = formatGuaranies(cambio >= 0 ? cambio : 0);
+                document.getElementById('cambio').className = cambio >= 0 ? 'fw-bold text-success' : 'fw-bold text-danger';
+            } else {
+                document.getElementById('cambio').textContent = formatGuaranies(0);
+                document.getElementById('cambio').className = 'fw-bold text-muted';
+            }
+        }
+
+        function consultarRUC() {
+            const ruc = document.getElementById('rucCliente').value.trim();
+            
+            if (!ruc) {
+                alert('Por favor ingrese un RUC');
+                return;
+            }
+            
+            // Validar formato de RUC paraguayo (ej: 80012345-1)
+            const rucRegex = /^\d{7,8}-\d$/;
+            if (!rucRegex.test(ruc)) {
+                alert('Formato de RUC inválido. Use el formato: 1234567-8');
+                return;
+            }
+            
+            // Simular consulta a API
+            document.getElementById('btnConsultarRUC').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Consultando...';
+            document.getElementById('btnConsultarRUC').disabled = true;
+            
+            setTimeout(() => {
+                if (datosRUC[ruc]) {
+                    document.getElementById('razonSocial').value = datosRUC[ruc].razonSocial;
+                    alert(`RUC encontrado:\n${datosRUC[ruc].razonSocial}\n${datosRUC[ruc].direccion}`);
+                } else {
+                    document.getElementById('razonSocial').value = '';
+                    alert('RUC no encontrado en la base de datos. Ingrese la razón social manualmente.');
+                    document.getElementById('razonSocial').readOnly = false;
+                    document.getElementById('razonSocial').focus();
+                }
+                
+                document.getElementById('btnConsultarRUC').innerHTML = '<i class="fas fa-search"></i> Consultar';
+                document.getElementById('btnConsultarRUC').disabled = false;
+            }, 1000);
+        }
+
+        function volverAProductos() {
+            if (confirm('¿Volver a seleccionar productos? Los datos ingresados se perderán.')) {
+                window.location.href = '/SeleccionarProductos';
+            }
+        }
+
+        function validarDatosFactura() {
+            const esFactura = document.getElementById('factura').checked;
+            
+            if (esFactura) {
+                // Validar tipo de documento del cliente
+                const esRUC = document.getElementById('ruc').checked;
+                
+                if (esRUC) {
+                    const ruc = document.getElementById('rucCliente').value.trim();
+                    const razonSocial = document.getElementById('razonSocial').value.trim();
+                    
+                    if (!ruc) {
+                        alert('Por favor ingrese el RUC del cliente');
+                        return false;
+                    }
+                    
+                    if (!razonSocial) {
+                        alert('Por favor ingrese la razón social del cliente');
+                        return false;
+                    }
+                } else {
+                    const ci = document.getElementById('ciCliente').value.trim();
+                    const nombre = document.getElementById('nombreCliente').value.trim();
+                    
+                    if (!ci) {
+                        alert('Por favor ingrese la cédula de identidad del cliente');
+                        return false;
+                    }
+                    
+                    if (!nombre) {
+                        alert('Por favor ingrese el nombre completo del cliente');
+                        return false;
+                    }
+                }
+                
+                // Validar email para factura (opcional pero recomendado)
+                const email = document.getElementById('emailCliente').value.trim();
+                if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    alert('Por favor ingrese un correo electrónico válido');
+                    return false;
+                }
+            }
+            
+            // Validar forma de pago
+            const formaPago = document.getElementById('formaPago').value;
+            
+            if (formaPago === 'efectivo') {
+                const efectivo = parseFloat(document.getElementById('efectivoRecibido').value) || 0;
+                if (efectivo < totalFactura) {
+                    alert('El efectivo recibido es menor al total de la factura');
+                    return false;
+                }
+            }
+            
+            if (formaPago === 'tarjeta' || formaPago === 'transferencia') {
+                const comprobante = document.getElementById('numeroComprobante').value.trim();
+                if (!comprobante) {
+                    alert(`Por favor ingrese el número de comprobante de ${formaPago === 'tarjeta' ? 'la tarjeta' : 'la transferencia'}`);
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+
+        function finalizarVenta() {
+            if (!validarDatosFactura()) {
+                return;
+            }
+            
+            const esFactura = document.getElementById('factura').checked;
+            const tipoDocumento = esFactura ? 'factura' : 'ticket';
+            const formaPago = document.getElementById('formaPago').value;
+            
+            // Obtener datos del cliente si es factura
+            let datosCliente = {};
+            if (esFactura) {
+                const esRUC = document.getElementById('ruc').checked;
+                
+                if (esRUC) {
+                    datosCliente = {
+                        tipoDocumento: 'RUC',
+                        numeroDocumento: document.getElementById('rucCliente').value.trim(),
+                        razonSocial: document.getElementById('razonSocial').value.trim(),
+                        email: document.getElementById('emailCliente').value.trim()
+                    };
+                } else {
+                    datosCliente = {
+                        tipoDocumento: 'CI',
+                        numeroDocumento: document.getElementById('ciCliente').value.trim(),
+                        nombre: document.getElementById('nombreCliente').value.trim(),
+                        email: document.getElementById('emailCliente').value.trim()
+                    };
+                }
+                
+                // Agregar datos de facturación
+                datosCliente.datosFacturacion = {
+                    puntoExpedicion: document.getElementById('puntoExpedicion').value,
+                    numeroTimbrado: document.getElementById('numeroTimbrado').value,
+                    inicioActividades: document.getElementById('inicioActividades').value,
+                    dvEmisor: document.getElementById('dvEmisor').value
+                };
+            }
+            
+            // Obtener datos de pago
+            const datosPago = {
+                formaPago: formaPago,
+                efectivoRecibido: formaPago === 'efectivo' ? parseFloat(document.getElementById('efectivoRecibido').value) : null,
+                cambio: formaPago === 'efectivo' ? parseGuaranies(document.getElementById('cambio').textContent) : null,
+                numeroComprobante: (formaPago === 'tarjeta' || formaPago === 'transferencia') 
+                    ? document.getElementById('numeroComprobante').value.trim() 
+                    : null
+            };
+            
+            // Crear objeto de venta
+            const venta = {
+                numero: document.getElementById('numeroFactura').textContent,
+                tipo: tipoDocumento,
+                fecha: new Date().toISOString(),
+                cliente: esFactura ? datosCliente : { nombre: 'Consumidor Final' },
+                productos: productos,
+                subtotal: parseGuaranies(document.getElementById('subtotal').textContent),
+                iva: parseGuaranies(document.getElementById('iva').textContent),
+                total: totalFactura,
+                pago: datosPago
+            };
+            
+            // Guardar en localStorage (simulación de base de datos)
+            const ventas = JSON.parse(localStorage.getItem('ventas')) || [];
+            ventas.push(venta);
+            localStorage.setItem('ventas', JSON.stringify(ventas));
+            
+            // Limpiar carrito
+            localStorage.removeItem('carritoFactura');
+            localStorage.removeItem('totalFactura');
+            
+            // Mostrar confirmación
+            const mensaje = esFactura 
+                ? `Factura ${venta.numero} generada exitosamente para ${datosCliente.razonSocial || datosCliente.nombre}\nTotal: ${formatGuaranies(totalFactura)}`
+                : `Ticket ${venta.numero} generado exitosamente\nTotal: ${formatGuaranies(totalFactura)}`;
+            
+            alert(mensaje);
+            
+            // Redirigir al inicio
+            window.location.href = '/';
+        }
+    </script>
+
+    <style>
+        /* Estilos adicionales para la nueva estructura */
+        .invoice-info-section {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background-color: #f8f9fa;
+        }
+        
+        .invoice-info-section .form-control[readonly] {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+        }
+        
+        #btnConsultarRUC {
+            min-width: 100px;
+        }
+        
+        .input-group-sm .btn {
+            font-size: 0.875rem;
+        }
+    </style>
+}

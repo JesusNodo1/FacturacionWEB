@@ -1,0 +1,196 @@
+/* =========================================== */
+/* BOTONES UNIFICADOS PARA TODAS LAS PÁGINAS */
+/* =========================================== */
+.fixed-bottom-actions {
+    position: fixed;
+    bottom: 0;
+    left: 60px;
+    right: 0;
+    background: white;
+    padding: 15px 20px;
+    border-top: 2px solid var(--border-color);
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    min-height: 85px;
+    display: flex;
+    align-items: center;
+}
+
+/* Cuando sidebar está abierto */
+.main-sidebar-open .fixed-bottom-actions {
+    left: 250px;
+    transition: left 0.3s ease;
+}
+
+/* Contenedor de botones */
+.fixed-bottom-actions .container-fluid,
+.fixed-bottom-actions .row {
+    width: 100%;
+    margin: 0;
+}
+
+/* Estilos UNIFICADOS para TODOS los botones */
+.fixed-bottom-actions .btn {
+    height: 60px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+    border-width: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0;
+    padding: 0 15px;
+}
+
+/* Botón de COBRAR/GUARDAR (Primario) */
+.fixed-bottom-actions .btn-primary {
+    background: linear-gradient(145deg, #2d5bb5, #3a6eff);
+    border: none;
+    box-shadow: 0 4px 12px rgba(58, 110, 255, 0.3);
+    color: white;
+}
+
+    .fixed-bottom-actions .btn-primary:hover:not(:disabled) {
+        background: linear-gradient(145deg, #244a94, #2d5bb5);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(58, 110, 255, 0.4);
+    }
+
+    .fixed-bottom-actions .btn-primary:active:not(:disabled) {
+        transform: translateY(0);
+        box-shadow: 0 3px 10px rgba(58, 110, 255, 0.3);
+    }
+
+/* Botón de LIMPIAR/CANCELAR (Secundario/Peligro) */
+.fixed-bottom-actions .btn-outline-danger {
+    border-color: #dc3545;
+    border-width: 2px;
+    color: #dc3545;
+    background: white;
+    box-shadow: 0 3px 10px rgba(220, 53, 69, 0.1);
+}
+
+    .fixed-bottom-actions .btn-outline-danger:hover {
+        background: linear-gradient(145deg, #dc3545, #c82333);
+        color: white;
+        border-color: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(220, 53, 69, 0.25);
+    }
+
+    .fixed-bottom-actions .btn-outline-danger:active {
+        transform: translateY(0);
+        box-shadow: 0 3px 10px rgba(220, 53, 69, 0.2);
+    }
+
+/* Botón de VOLVER/SECUNDARIO */
+.fixed-bottom-actions .btn-outline-secondary {
+    border-color: #6c757d;
+    border-width: 2px;
+    color: #6c757d;
+    background: white;
+    box-shadow: 0 3px 10px rgba(108, 117, 125, 0.1);
+}
+
+    .fixed-bottom-actions .btn-outline-secondary:hover {
+        background: linear-gradient(145deg, #6c757d, #5a6268);
+        color: white;
+        border-color: #5a6268;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(108, 117, 125, 0.25);
+    }
+
+    .fixed-bottom-actions .btn-outline-secondary:active {
+        transform: translateY(0);
+        box-shadow: 0 3px 10px rgba(108, 117, 125, 0.2);
+    }
+
+/* Iconos dentro de botones */
+.fixed-bottom-actions .btn i {
+    font-size: 1.4rem !important;
+    min-width: 28px;
+    text-align: center;
+}
+
+/* Separación entre botones */
+.fixed-bottom-actions .row.g-2 {
+    gap: 15px !important;
+}
+
+/* =========================================== */
+/* RESPONSIVE PARA BOTONES UNIFICADOS */
+/* =========================================== */
+@media (max-width: 768px) {
+    .fixed-bottom-actions {
+        left: 0;
+        padding: 12px 15px;
+        min-height: 80px;
+    }
+
+        .fixed-bottom-actions .btn {
+            height: 55px !important;
+            font-size: 1.1rem !important;
+        }
+
+            .fixed-bottom-actions .btn i {
+                font-size: 1.3rem !important;
+            }
+
+        .fixed-bottom-actions .row.g-2 {
+            gap: 12px !important;
+        }
+}
+
+@media (max-width: 576px) {
+    .fixed-bottom-actions {
+        padding: 10px 12px;
+        min-height: 75px;
+    }
+
+        .fixed-bottom-actions .btn {
+            height: 50px !important;
+            font-size: 1rem !important;
+        }
+
+            .fixed-bottom-actions .btn i {
+                font-size: 1.2rem !important;
+            }
+
+        .fixed-bottom-actions .row.g-2 {
+            gap: 10px !important;
+        }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    .fixed-bottom-actions .btn {
+        height: 58px;
+        font-size: 1.15rem;
+    }
+}
+
+@media (min-width: 1025px) {
+    .fixed-bottom-actions .btn {
+        height: 60px;
+        font-size: 1.2rem;
+    }
+}
+
+/* =========================================== */
+/* AJUSTES PARA PÁGINA DE FACTURACIÓN */
+/* =========================================== */
+/* Aumenta el padding inferior en la página de facturación */
+.container-fluid.p-2.p-md-3 {
+    padding-bottom: 100px !important;
+}
+
+/* En móvil, más padding */
+@media (max-width: 768px) {
+    .container-fluid.p-2.p-md-3 {
+        padding-bottom: 110px !important;
+    }
+}

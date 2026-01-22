@@ -1,0 +1,250 @@
+﻿@page
+@model FacturacionWEB.Pages.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid p-4">
+    <h2 class="mb-4"><i class="fas fa-home me-2"></i>Dashboard</h2>
+
+    <!-- Tarjetas de Resumen - CORREGIDAS -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Ventas Hoy</h6>
+                            <h2 class="mb-0" id="ventasHoy">$2060.00</h2>
+                        </div>
+                        <i class="fas fa-dollar-sign fa-3x opacity-50"></i>
+                    </div>
+                    <p class="card-text mt-2">
+                        <small><i class="fas fa-arrow-up me-1"></i> 0% desde ayer</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Facturas Hoy</h6>
+                            <!-- CORREGIDO: 3 facturas generadas, no 0 -->
+                            <h2 class="mb-0" id="facturasHoy">3</h2>
+                        </div>
+                        <i class="fas fa-file-invoice fa-3x opacity-50"></i>
+                    </div>
+                    <p class="card-text mt-2">
+                        <!-- CORREGIDO: 3 facturas generadas, no 0 -->
+                        <small>3 facturas generadas</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Productos</h6>
+                            <h2 class="mb-0" id="totalProductos">5</h2>
+                        </div>
+                        <i class="fas fa-boxes fa-3x opacity-50"></i>
+                    </div>
+                    <p class="card-text mt-2">
+                        <small>Productos registrados</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Clientes</h6>
+                            <h2 class="mb-0" id="totalClientes">0</h2>
+                        </div>
+                        <i class="fas fa-users fa-3x opacity-50"></i>
+                    </div>
+                    <p class="card-text mt-2">
+                        <small>Clientes registrados</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sin gráfico - Solo Acciones Rápidas y Facturas -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Resumen del Día</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-light mb-3">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-cube me-2 text-primary"></i>Producto más vendido</h6>
+                                    <div class="d-flex align-items-center mt-2">
+                                        <div>
+                                            <strong>Laptop HP</strong>
+                                            <p class="mb-0 text-muted">5 unidades vendidas</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light mb-3">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-user me-2 text-success"></i>Cliente frecuente</h6>
+                                    <div class="d-flex align-items-center mt-2">
+                                        <div>
+                                            <strong>Juan Pérez</strong>
+                                            <p class="mb-0 text-muted">3 compras este mes</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Información adicional -->
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Total del día:</strong> Se han generado 3 facturas por un total de $2060.00
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Acciones Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/Facturar" class="btn btn-primary btn-lg mb-2">
+                            <i class="fas fa-file-invoice-dollar me-2"></i>Nueva Factura
+                        </a>
+                        <a href="/Productos" class="btn btn-success btn-lg mb-2">
+                            <i class="fas fa-plus-circle me-2"></i>Agregar Producto
+                        </a>
+                        <a href="/Clientes" class="btn btn-info btn-lg mb-2">
+                            <i class="fas fa-user-plus me-2"></i>Nuevo Cliente
+                        </a>
+                        <a href="/Reportes" class="btn btn-warning btn-lg mb-2">
+                            <i class="fas fa-chart-pie me-2"></i>Ver Reportes
+                        </a>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h6><i class="fas fa-receipt me-2"></i>Facturas Recientes</h6>
+                    <div class="list-group" id="facturasRecientes">
+                        <!-- Se cargarán dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Productos más vendidos -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Productos más vendidos</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Código</th>
+                                    <th>Precio</th>
+                                    <th>Ventas Hoy</th>
+                                    <th>Total Vendido</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productosVendidos">
+                                <!-- Se cargarán dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Datos de ejemplo actualizados según tu imagen
+            const ventasHoy = 2060.00;
+            const facturasHoy = 3; // CORREGIDO: 3 facturas, no 0
+            const totalProductos = 5;
+            const totalClientes = 0;
+
+            // Actualizar tarjetas
+            document.getElementById('ventasHoy').textContent = `$${ventasHoy.toFixed(2)}`;
+            document.getElementById('facturasHoy').textContent = facturasHoy;
+            document.getElementById('totalProductos').textContent = totalProductos;
+            document.getElementById('totalClientes').textContent = totalClientes;
+
+            // Simular facturas recientes
+            const facturasRecientes = [
+                { numero: 'FAC-001', cliente: 'Juan Pérez', total: 850.50, fecha: 'Hoy', estado: 'Pagada' },
+                { numero: 'FAC-002', cliente: 'María García', total: 1209.50, fecha: 'Hoy', estado: 'Pagada' },
+                { numero: 'FAC-003', cliente: 'Carlos López', total: 2060.00, fecha: 'Hoy', estado: 'Pendiente' }
+            ];
+
+            // Cargar facturas recientes
+            const facturasContainer = document.getElementById('facturasRecientes');
+            facturasContainer.innerHTML = '';
+
+            if (facturasRecientes.length === 0) {
+                facturasContainer.innerHTML = `
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <small>No hay facturas recientes</small>
+                        </div>
+                    </div>
+                `;
+            } else {
+                facturasRecientes.forEach(factura => {
+                    const estadoBadge = factura.estado === 'Pagada'
+                        ? '<span class="badge bg-success">Pagada</span>'
+                        : '<span class="badge bg-warning">Pendiente</span>';
+
+                    facturasContainer.innerHTML += `
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">${factura.numero}</h6>
+                                <small>${factura.fecha}</small>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="mb-1">${factura.cliente}</p>
+                                    <small>Total: $${factura.total.toFixed(2)}</small>
+                                </div>
+                                ${estadoBadge}
+                            </div>
+                        </a>
+                    `;
+                });
+            }
+
+    </script>
+}

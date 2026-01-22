@@ -1,0 +1,261 @@
+﻿@page
+@model FacturacionWEB.Pages.SeleccionarProductosModel
+@{
+    ViewData["Title"] = "Seleccionar Productos";
+}
+
+<div class="container-fluid p-2 p-md-3" style="padding-bottom: 80px;">
+    <!-- Encabezado -->
+    <div class="mb-3">
+        <h4 class="mb-1"><i class="fas fa-shopping-cart"></i> Seleccionar Productos</h4>
+        <div class="text-muted small">Selecciona los productos para la factura</div>
+    </div>
+
+    <!-- Buscador -->
+    <div class="mb-3">
+        <div class="input-group">
+            <input type="text" class="form-control input-sm-mobile" id="buscarProducto" placeholder="Buscar producto...">
+            <button class="btn btn-outline-secondary touch-target" onclick="buscarProductos()">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Lista de productos disponibles -->
+    <div class="mb-3">
+        <h6 class="mb-2">Productos Disponibles</h6>
+        <div id="listaProductos" class="row g-2 custom-scrollbar">
+            <!-- Productos se cargarán aquí -->
+        </div>
+    </div>
+
+    <!-- Carrito de compras -->
+    <div class="card mb-3">
+        <div class="card-header py-2">
+            <div class="d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="fas fa-shopping-basket"></i> Detalle Ticket</h6>
+                <span class="badge bg-primary" id="cantidadProductos">0 productos</span>
+            </div>
+        </div>
+        <div class="card-body p-2 custom-scrollbar">
+            <div id="carritoProductos">
+                <!-- Productos del carrito -->
+                <div class="empty-state" id="carritoVacio">
+                    <i class="fas fa-shopping-basket"></i>
+                    <p>No hay productos en el Detalle</p>
+                </div>
+            </div>
+
+            <!-- Total -->
+            <div class="border-top pt-2 mt-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="fw-bold">Total:</div>
+                    <div class="fw-bold fs-4 text-primary" id="totalCarrito">0 Gs.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Botones de acción fijos en la parte inferior -->
+<div class="fixed-bottom-actions no-print">
+    <div class="row g-2">
+        <div class="col-6">
+            <button class="btn btn-outline-danger w-100 touch-target" onclick="limpiarCarrito()">
+                <i class="fas fa-trash"></i> Limpiar
+            </button>
+        </div>
+        <div class="col-6">
+            <button class="btn btn-primary w-100 touch-target" onclick="irAFacturar()">
+                <i class="fas fa-cash-register"></i> Cobrar
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Productos actualizados sin stock
+        const productosDisponibles = [
+            { id: 1, codigo: "PROD001", nombre: "Laptop HP", precio: 6500000 },
+            { id: 2, codigo: "PROD002", nombre: "Mouse Inalámbrico", precio: 185000 },
+            { id: 3, codigo: "PROD003", nombre: "Teclado Mecánico", precio: 542000 },
+            { id: 4, codigo: "PROD004", nombre: "Monitor 24\"", precio: 1445000 },
+            { id: 5, codigo: "PROD005", nombre: "Impresora Láser", precio: 2168000 },
+            { id: 6, codigo: "PROD006", nombre: "Disco Duro 1TB", precio: 650000 },
+            { id: 7, codigo: "PROD007", nombre: "Memoria USB 64GB", precio: 145000 },
+            { id: 8, codigo: "PROD008", nombre: "Router WiFi", precio: 433000 },
+            { id: 9, codigo: "PROD009", nombre: "Auriculares Gamer", precio: 350000 },
+            { id: 10, codigo: "PROD010", nombre: "Webcam HD", precio: 275000 },
+            { id: 11, codigo: "PROD011", nombre: "Tablet Samsung", precio: 2200000 },
+            { id: 12, codigo: "PROD012", nombre: "Smartphone Xiaomi", precio: 3200000 }
+        ];
+
+        let carrito = [];
+
+        // Función para formatear guaraníes
+        function formatGuaranies(precio) {
+            return precio.toLocaleString('es-PY') + ' Gs.';
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarProductos();
+            actualizarCarrito();
+
+            document.getElementById('buscarProducto').addEventListener('input', buscarProductos);
+        });
+
+        function cargarProductos() {
+            const container = document.getElementById('listaProductos');
+            container.innerHTML = '';
+
+            productosDisponibles.forEach(producto => {
+                const col = document.createElement('div');
+                col.className = 'col-6 col-md-4 col-lg-3';
+                col.innerHTML = `
+                    <div class="producto-card">
+                        <div class="card-body">
+                            <div class="text-center mb-2">
+                                <i class="fas fa-cube fa-2x text-primary"></i>
+                            </div>
+                            <h6 class="card-title text-truncate-2" title="${producto.nombre}">${producto.nombre}</h6>
+                            <div class="mb-2">
+                                <small class="text-muted">${producto.codigo}</small>
+                            </div>
+                            <div class="fw-bold text-primary mb-2">${formatGuaranies(producto.precio)}</div>
+                            <div class="d-grid">
+                                <button class="btn btn-sm btn-primary touch-target-sm" onclick="agregarAlCarrito(${producto.id})">
+                                    <i class="fas fa-plus"></i> Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(col);
+            });
+        }
+
+        function buscarProductos() {
+            const busqueda = document.getElementById('buscarProducto').value.toLowerCase();
+            const cards = document.querySelectorAll('.producto-card');
+
+            cards.forEach(card => {
+                const texto = card.textContent.toLowerCase();
+                card.parentElement.style.display = texto.includes(busqueda) ? 'block' : 'none';
+            });
+        }
+
+        function agregarAlCarrito(id) {
+            const producto = productosDisponibles.find(p => p.id === id);
+            if (!producto) return;
+
+            const enCarrito = carrito.find(p => p.id === id);
+
+            if (enCarrito) {
+                enCarrito.cantidad++;
+            } else {
+                carrito.push({
+                    ...producto,
+                    cantidad: 1
+                });
+            }
+
+            // Añadir animación
+            const card = document.querySelector(`[onclick="agregarAlCarrito(${id})"]`).closest('.producto-card');
+            card.classList.add('product-added');
+            setTimeout(() => card.classList.remove('product-added'), 300);
+
+            actualizarCarrito();
+        }
+
+        function actualizarCarrito() {
+            const container = document.getElementById('carritoProductos');
+            const carritoVacio = document.getElementById('carritoVacio');
+
+            if (carrito.length === 0) {
+                carritoVacio.style.display = 'block';
+                container.innerHTML = '';
+            } else {
+                carritoVacio.style.display = 'none';
+
+                let html = '';
+                let total = 0;
+
+                carrito.forEach((producto, index) => {
+                    const subtotal = producto.precio * producto.cantidad;
+                    total += subtotal;
+
+                    html += `
+                        <div class="product-summary-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold">${producto.nombre}</div>
+                                    <div class="small text-muted">${formatGuaranies(producto.precio)} c/u</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="d-flex align-items-center">
+                                        <button class="btn btn-sm btn-outline-secondary touch-target-sm" onclick="cambiarCantidad(${index}, -1)">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <span class="mx-2 fw-bold">${producto.cantidad}</span>
+                                        <button class="btn btn-sm btn-outline-secondary touch-target-sm" onclick="cambiarCantidad(${index}, 1)">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    <div class="fw-bold mt-1">${formatGuaranies(subtotal)}</div>
+                                </div>
+                            </div>
+                            <div class="text-end mt-1">
+                                <button class="btn btn-sm btn-outline-danger touch-target-sm" onclick="eliminarDelCarrito(${index})">
+                                    <i class="fas fa-trash"></i> Quitar
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
+            }
+
+            const cantidadTotal = carrito.reduce((sum, producto) => sum + producto.cantidad, 0);
+            document.getElementById('cantidadProductos').textContent = `${cantidadTotal} producto${cantidadTotal !== 1 ? 's' : ''}`;
+            document.getElementById('totalCarrito').textContent = formatGuaranies(total);
+        }
+
+        function cambiarCantidad(index, cambio) {
+            const producto = carrito[index];
+            const nuevaCantidad = producto.cantidad + cambio;
+
+            if (nuevaCantidad >= 1) {
+                producto.cantidad = nuevaCantidad;
+                actualizarCarrito();
+            }
+        }
+
+        function eliminarDelCarrito(index) {
+            carrito.splice(index, 1);
+            actualizarCarrito();
+        }
+
+        function limpiarCarrito() {
+            if (carrito.length === 0) return;
+
+            if (confirm('¿Limpiar todo el carrito?')) {
+                carrito = [];
+                actualizarCarrito();
+            }
+        }
+
+        function irAFacturar() {
+            if (carrito.length === 0) {
+                alert('Agregue productos al carrito primero');
+                return;
+            }
+
+            localStorage.setItem('carritoFactura', JSON.stringify(carrito));
+            localStorage.setItem('totalFactura', document.getElementById('totalCarrito').textContent);
+
+            window.location.href = '/Facturar';
+        }
+    </script>
+}

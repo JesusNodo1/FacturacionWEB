@@ -1,0 +1,278 @@
+﻿@page
+@model FacturacionWEB.Pages.SeleccionarProductosModel
+@{
+    ViewData["Title"] = "Seleccionar Productos";
+}
+
+<div class="container-fluid p-2 p-md-3">
+    <!-- Encabezado -->
+    <div class="mb-3">
+        <h4 class="mb-1"><i class="fas fa-shopping-cart"></i> Seleccionar Productos</h4>
+        <div class="text-muted small">Selecciona los productos para la factura</div>
+    </div>
+
+    <!-- Buscador -->
+    <div class="mb-3">
+        <div class="input-group">
+            <input type="text" class="form-control input-sm-mobile" id="buscarProducto" placeholder="Buscar producto...">
+            <button class="btn btn-outline-secondary touch-target" onclick="buscarProductos()">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Lista de productos disponibles -->
+    <div class="mb-3">
+        <h6 class="mb-2">Productos Disponibles</h6>
+        <div id="listaProductos" class="row g-2 custom-scrollbar">
+            <!-- Productos se cargarán aquí -->
+        </div>
+    </div>
+
+    <!-- Carrito de compras -->
+    <div class="card mb-3">
+        <div class="card-header py-2">
+            <div class="d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="fas fa-shopping-basket"></i> Carrito</h6>
+                <span class="badge bg-primary" id="cantidadProductos">0 productos</span>
+            </div>
+        </div>
+        <div class="card-body p-2 custom-scrollbar">
+            <div id="carritoProductos">
+                <!-- Productos del carrito -->
+                <div class="empty-state" id="carritoVacio">
+                    <i class="fas fa-shopping-basket"></i>
+                    <p>No hay productos en el carrito</p>
+                </div>
+            </div>
+
+            <!-- Total -->
+            <div class="border-top pt-2 mt-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="fw-bold">Total:</div>
+                    <div class="fw-bold fs-4 text-primary" id="totalCarrito">$0.00</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="fixed-bottom-actions no-print">
+        <div class="row g-2">
+            <div class="col-6">
+                <button class="btn btn-outline-danger w-100 touch-target" onclick="limpiarCarrito()">
+                    <i class="fas fa-trash"></i> Limpiar
+                </button>
+            </div>
+            <div class="col-6">
+                <button class="btn btn-primary w-100 touch-target" onclick="irAFacturar()">
+                    <i class="fas fa-cash-register"></i> Cobrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // El mismo JavaScript de antes
+        const productosDisponibles = [
+        { id: 1, codigo: "PROD001", nombre: "Laptop HP", precio: 6500000 },
+        { id: 2, codigo: "PROD002", nombre: "Mouse Inalámbrico", precio: 185000 },
+        { id: 3, codigo: "PROD003", nombre: "Teclado Mecánico", precio: 542000 },
+        { id: 4, codigo: "PROD004", nombre: "Monitor 24\"", precio: 1445000 },
+        { id: 5, codigo: "PROD005", nombre: "Impresora Láser", precio: 2168000 },
+        { id: 6, codigo: "PROD006", nombre: "Disco Duro 1TB", precio: 650000 },
+        { id: 7, codigo: "PROD007", nombre: "Memoria USB 64GB", precio: 145000 },
+        { id: 8, codigo: "PROD008", nombre: "Router WiFi", precio: 433000 },
+        { id: 9, codigo: "PROD009", nombre: "Auriculares Gamer", precio: 350000 },
+        { id: 10, codigo: "PROD010", nombre: "Webcam HD", precio: 275000 },
+        { id: 11, codigo: "PROD011", nombre: "Tablet Samsung", precio: 2200000 },
+        { id: 12, codigo: "PROD012", nombre: "Smartphone Xiaomi", precio: 3200000 }
+        ];
+
+        let carrito = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarProductos();
+            actualizarCarrito();
+
+            document.getElementById('buscarProducto').addEventListener('input', buscarProductos);
+        });
+
+        function cargarProductos() {
+            const container = document.getElementById('listaProductos');
+            container.innerHTML = '';
+
+            productosDisponibles.forEach(producto => {
+                const productoEnCarrito = carrito.find(p => p.id === producto.id);
+                const cantidadEnCarrito = productoEnCarrito ? productoEnCarrito.cantidad : 0;
+                const disponible = producto.stock - cantidadEnCarrito;
+
+                const col = document.createElement('div');
+                col.className = 'col-6 col-md-4 col-lg-3';
+                col.innerHTML = `
+                    <div class="producto-card ${disponible === 0 ? 'opacity-50' : ''}">
+                        <div class="card-body">
+                            <div class="text-center mb-2">
+                                <i class="fas fa-cube fa-2x text-primary"></i>
+                            </div>
+                            <h6 class="card-title text-truncate-2" title="${producto.nombre}">${producto.nombre}</h6>
+                            <div class="mb-2">
+                                <small class="text-muted">${producto.codigo}</small>
+                            </div>
+                            <div class="fw-bold text-primary mb-2">$${producto.precio.toFixed(2)}</div>
+                            <div class="small text-muted mb-2">Stock: ${disponible}</div>
+                            <div class="d-grid">
+                                ${disponible > 0 ?
+                                    `<button class="btn btn-sm btn-primary touch-target-sm" onclick="agregarAlCarrito(${producto.id})">
+                                        <i class="fas fa-plus"></i> Agregar
+                                    </button>` :
+                                    `<button class="btn btn-sm btn-secondary touch-target-sm" disabled>
+                                        <i class="fas fa-times"></i> Sin stock
+                                    </button>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(col);
+            });
+        }
+
+        function buscarProductos() {
+            const busqueda = document.getElementById('buscarProducto').value.toLowerCase();
+            const cards = document.querySelectorAll('.producto-card');
+
+            cards.forEach(card => {
+                const texto = card.textContent.toLowerCase();
+                card.parentElement.style.display = texto.includes(busqueda) ? 'block' : 'none';
+            });
+        }
+
+        function agregarAlCarrito(id) {
+            const producto = productosDisponibles.find(p => p.id === id);
+            if (!producto) return;
+
+            const enCarrito = carrito.find(p => p.id === id);
+
+            if (enCarrito) {
+                if (enCarrito.cantidad < producto.stock) {
+                    enCarrito.cantidad++;
+                } else {
+                    alert('No hay más stock disponible');
+                    return;
+                }
+            } else {
+                carrito.push({
+                    ...producto,
+                    cantidad: 1
+                });
+            }
+
+            // Añadir animación
+            const card = document.querySelector(`[onclick="agregarAlCarrito(${id})"]`).closest('.producto-card');
+            card.classList.add('product-added');
+            setTimeout(() => card.classList.remove('product-added'), 300);
+
+            actualizarCarrito();
+            cargarProductos();
+        }
+
+        function actualizarCarrito() {
+            const container = document.getElementById('carritoProductos');
+            const carritoVacio = document.getElementById('carritoVacio');
+
+            if (carrito.length === 0) {
+                carritoVacio.style.display = 'block';
+                container.innerHTML = '';
+            } else {
+                carritoVacio.style.display = 'none';
+
+                let html = '';
+                let total = 0;
+
+                carrito.forEach((producto, index) => {
+                    const subtotal = producto.precio * producto.cantidad;
+                    total += subtotal;
+
+                    html += `
+                        <div class="product-summary-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold">${producto.nombre}</div>
+                                    <div class="small text-muted">$${producto.precio.toFixed(2)} c/u</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="d-flex align-items-center">
+                                        <button class="btn btn-sm btn-outline-secondary touch-target-sm" onclick="cambiarCantidad(${index}, -1)">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <span class="mx-2 fw-bold">${producto.cantidad}</span>
+                                        <button class="btn btn-sm btn-outline-secondary touch-target-sm" onclick="cambiarCantidad(${index}, 1)">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    <div class="fw-bold mt-1">$${subtotal.toFixed(2)}</div>
+                                </div>
+                            </div>
+                            <div class="text-end mt-1">
+                                <button class="btn btn-sm btn-outline-danger touch-target-sm" onclick="eliminarDelCarrito(${index})">
+                                    <i class="fas fa-trash"></i> Quitar
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
+            }
+
+            const cantidadTotal = carrito.reduce((sum, producto) => sum + producto.cantidad, 0);
+            document.getElementById('cantidadProductos').textContent = `${cantidadTotal} producto${cantidadTotal !== 1 ? 's' : ''}`;
+            document.getElementById('totalCarrito').textContent = `$${total.toFixed(2)}`;
+        }
+
+        function cambiarCantidad(index, cambio) {
+            const producto = carrito[index];
+            const productoOriginal = productosDisponibles.find(p => p.id === producto.id);
+            const nuevaCantidad = producto.cantidad + cambio;
+
+            if (nuevaCantidad >= 1 && nuevaCantidad <= productoOriginal.stock) {
+                producto.cantidad = nuevaCantidad;
+                actualizarCarrito();
+                cargarProductos();
+            } else if (nuevaCantidad > productoOriginal.stock) {
+                alert(`Solo hay ${productoOriginal.stock} unidades disponibles`);
+            }
+        }
+
+        function eliminarDelCarrito(index) {
+            carrito.splice(index, 1);
+            actualizarCarrito();
+            cargarProductos();
+        }
+
+        function limpiarCarrito() {
+            if (carrito.length === 0) return;
+
+            if (confirm('¿Limpiar todo el carrito?')) {
+                carrito = [];
+                actualizarCarrito();
+                cargarProductos();
+            }
+        }
+
+        function irAFacturar() {
+            if (carrito.length === 0) {
+                alert('Agregue productos al carrito primero');
+                return;
+            }
+
+            localStorage.setItem('carritoFactura', JSON.stringify(carrito));
+            localStorage.setItem('totalFactura', document.getElementById('totalCarrito').textContent);
+
+            window.location.href = '/Facturar';
+        }
+    </script>
+}

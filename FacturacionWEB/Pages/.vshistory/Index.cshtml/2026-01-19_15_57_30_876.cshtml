@@ -1,0 +1,318 @@
+﻿@page
+@model FacturacionWEB.Pages.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid p-3 p-md-4">
+    <!-- Encabezado con búsqueda -->
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-6">
+            <h2 class="mb-0"><i class="fas fa-home me-2"></i>Dashboard</h2>
+            <p class="text-muted mb-0">Bienvenido, @Model.NombreUsuario</p>
+        </div>
+        <div class="col-md-6">
+            <div class="search-box">
+                <input type="text" class="form-control" id="buscarDashboard" placeholder="Escribe aquí para buscar..." />
+                <i class="fas fa-search"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjetas de Resumen -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="card-stat bg-primary text-white fade-in">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Ventas Hoy</h6>
+                            <h2 class="mb-0 fw-bold" id="ventasHoy">$2060.00</h2>
+                            <div class="d-flex align-items-center mt-2">
+                                <i class="fas fa-arrow-up me-1"></i>
+                                <small>0% desde ayer</small>
+                            </div>
+                        </div>
+                        <i class="fas fa-dollar-sign fa-3x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card-stat bg-success text-white fade-in" style="animation-delay: 0.1s">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Facturas Hoy</h6>
+                            <h2 class="mb-0 fw-bold" id="facturasHoy">3</h2>
+                            <div class="mt-2">
+                                <small>0 facturas generadas</small>
+                            </div>
+                        </div>
+                        <i class="fas fa-file-invoice fa-3x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card-stat bg-warning text-white fade-in" style="animation-delay: 0.2s">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Productos</h6>
+                            <h2 class="mb-0 fw-bold" id="totalProductos">5</h2>
+                            <div class="mt-2">
+                                <small>Productos registrados</small>
+                            </div>
+                        </div>
+                        <i class="fas fa-boxes fa-3x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card-stat bg-info text-white fade-in" style="animation-delay: 0.3s">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Clientes</h6>
+                            <h2 class="mb-0 fw-bold" id="totalClientes">0</h2>
+                            <div class="mt-2">
+                                <small>Clientes registrados</small>
+                            </div>
+                        </div>
+                        <i class="fas fa-users fa-3x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfico y Acciones Rápidas -->
+    <div class="row g-4">
+        <!-- Gráfico de Ventas -->
+        <div class="col-lg-8">
+            <div class="card fade-in" style="animation-delay: 0.4s">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Ventas de los últimos 7 días</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="ventasChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Acciones Rápidas -->
+        <div class="col-lg-4">
+            <div class="card fade-in" style="animation-delay: 0.5s">
+                <div class="card-header">
+                    <h5 class="mb-0">Acciones Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <a href="/Facturar" class="quick-action-btn">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                                <span class="mt-2">Nueva Factura</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="/Productos" class="quick-action-btn">
+                                <i class="fas fa-plus-circle"></i>
+                                <span class="mt-2">Agregar Producto</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="/Clientes" class="quick-action-btn">
+                                <i class="fas fa-user-plus"></i>
+                                <span class="mt-2">Nuevo Cliente</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="/Reportes" class="quick-action-btn">
+                                <i class="fas fa-chart-pie"></i>
+                                <span class="mt-2">Ver Reportes</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Facturas Recientes -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card fade-in" style="animation-delay: 0.6s">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Facturas Recientes</h5>
+                    <a href="/Facturar" class="btn btn-sm btn-primary">Ver todas</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>N° Factura</th>
+                                    <th>Cliente</th>
+                                    <th>Fecha</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="facturasRecientes">
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        No hay facturas recientes
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Datos para el gráfico
+            const ventasData = [1200, 1900, 3000, 5000, 2000, 4000, 2060];
+            const dias = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+            // Configurar gráfico
+            const ctx = document.getElementById('ventasChart').getContext('2d');
+            const ventasChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dias,
+                    datasets: [{
+                        label: 'Ventas ($)',
+                        data: ventasData,
+                        backgroundColor: 'rgba(53, 92, 192, 0.1)',
+                        borderColor: 'rgba(53, 92, 192, 1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: 'rgba(53, 92, 192, 1)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString();
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return `Ventas: $${context.parsed.y.toLocaleString()}`;
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'nearest'
+                    }
+                }
+            });
+
+            // Función de búsqueda
+            document.getElementById('buscarDashboard').addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+
+                // Aquí puedes implementar la lógica de búsqueda
+                console.log('Buscando:', searchTerm);
+            });
+
+            // Cargar facturas recientes (simulado)
+            function cargarFacturasRecientes() {
+                const facturas = [
+                    { numero: 'FAC-001', cliente: 'Juan Pérez', fecha: 'Hoy', total: 850.50, estado: 'Pagada' },
+                    { numero: 'FAC-002', cliente: 'María García', fecha: 'Hoy', total: 1209.50, estado: 'Pagada' },
+                    { numero: 'FAC-003', cliente: 'Carlos López', fecha: 'Hoy', total: 2060.00, estado: 'Pendiente' }
+                ];
+
+                const tbody = document.getElementById('facturasRecientes');
+                tbody.innerHTML = '';
+
+                if (facturas.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                No hay facturas recientes
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                facturas.forEach(factura => {
+                    const estadoClass = factura.estado === 'Pagada' ? 'badge bg-success' : 'badge bg-warning';
+
+                    tbody.innerHTML += `
+                        <tr class="recent-invoice">
+                            <td><strong>${factura.numero}</strong></td>
+                            <td>${factura.cliente}</td>
+                            <td>${factura.fecha}</td>
+                            <td><strong>$${factura.total.toFixed(2)}</strong></td>
+                            <td><span class="${estadoClass}">${factura.estado}</span></td>
+                            <td>
+                                <a href="#" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            // Cargar datos iniciales
+            cargarFacturasRecientes();
+
+            // Actualizar cada 30 segundos (simulado)
+            setInterval(() => {
+                // Simular actualización de datos
+                console.log('Actualizando dashboard...');
+            }, 30000);
+        });
+    </script>
+}

@@ -1,0 +1,292 @@
+﻿@page
+@model FacturacionWEB.Pages.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid p-4">
+    <h2 class="mb-4"><i class="fas fa-home me-2"></i>Dashboard</h2>
+    <!-- Tarjetas de Resumen -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Ventas Hoy</h6>
+                            <h2 class="mb-0" id="ventasHoy">$0.00</h2>
+                        </div>
+                        <i class="fas fa-dollar-sign fa-3x opacity-50"></i>
+                    </div>
+                    <p class="card-text mt-2">
+                        <small><i class="fas fa-arrow-up me-1"></i> 0% desde ayer</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Facturas Hoy</h6>
+                            <h2 class="mb-0" id="facturasHoy">0</h2>
+                        </div>
+                        <i class="fas fa-file-invoice fa-3x opacity-50"></i>
+                    </div>
+                    <p class="card-text mt-2">
+                        <small>0 facturas generadas</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Productos</h6>
+                            <h2 class="mb-0" id="totalProductos">5</h2>
+                        </div>
+                        <i class="fas fa-boxes fa-3x opacity-50"></i>
+                    </div>
+                    <p class="card-text mt-2">
+                        <small>Productos registrados</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Clientes</h6>
+                            <h2 class="mb-0" id="totalClientes">0</h2>
+                        </div>
+                        <i class="fas fa-users fa-3x opacity-50"></i>
+                    </div>
+                    <p class="card-text mt-2">
+                        <small>Clientes registrados</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráficos y Estadísticas -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Ventas de los últimos 7 días</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="position: relative; height:300px;">
+                        <canvas id="ventasChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Acciones Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/Facturar" class="btn btn-primary btn-lg">
+                            <i class="fas fa-file-invoice-dollar me-2"></i>Nueva Factura
+                        </a>
+                        <a href="/Productos" class="btn btn-success btn-lg">
+                            <i class="fas fa-plus-circle me-2"></i>Agregar Producto
+                        </a>
+                        <a href="/Clientes" class="btn btn-info btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>Nuevo Cliente
+                        </a>
+                        <a href="/Reportes" class="btn btn-warning btn-lg">
+                            <i class="fas fa-chart-pie me-2"></i>Ver Reportes
+                        </a>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h6>Facturas Recientes</h6>
+                    <div class="list-group" id="facturasRecientes">
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <small>No hay facturas recientes</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Productos más vendidos -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Productos más vendidos</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Código</th>
+                                    <th>Precio</th>
+                                    <th>Ventas</th>
+                                    <th>Total Vendido</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productosVendidos">
+                                <tr>
+                                    <td colspan="5" class="text-center">
+                                        No hay datos de ventas todavía
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Datos de ejemplo para el dashboard
+            const ventasUltimosDias = [120, 190, 300, 500, 200, 400, 350];
+            const dias = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+            // Configurar gráfico de ventas
+            const ctx = document.getElementById('ventasChart').getContext('2d');
+            const ventasChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dias,
+                    datasets: [{
+                        label: 'Ventas ($)',
+                        data: ventasUltimosDias,
+                        backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Actualizar estadísticas (esto sería dinámico en una app real)
+            function actualizarEstadisticas() {
+                // En una app real, aquí harías una petición AJAX al servidor
+                // Para este ejemplo, usamos datos estáticos
+
+                // Simular algunas facturas recientes
+                const facturasRecientes = [
+                    { numero: 'FAC-001', cliente: 'Juan Pérez', total: 150.75, fecha: 'Hoy' },
+                    { numero: 'FAC-002', cliente: 'María García', total: 299.99, fecha: 'Ayer' },
+                    { numero: 'FAC-003', cliente: 'Carlos López', total: 450.50, fecha: '23/10/2024' }
+                ];
+
+                // Actualizar lista de facturas recientes
+                const facturasContainer = document.getElementById('facturasRecientes');
+                facturasContainer.innerHTML = '';
+
+                facturasRecientes.forEach(factura => {
+                    facturasContainer.innerHTML += `
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">${factura.numero} - ${factura.cliente}</h6>
+                                <small>${factura.fecha}</small>
+                            </div>
+                            <p class="mb-1">Total: $${factura.total.toFixed(2)}</p>
+                        </a>
+                    `;
+                });
+
+                // Productos más vendidos (datos de ejemplo)
+                const productosMasVendidos = [
+                    { nombre: 'Laptop HP', codigo: 'PROD001', precio: 899.99, ventas: 5, total: 4499.95 },
+                    { nombre: 'Mouse Inalámbrico', codigo: 'PROD002', precio: 25.50, ventas: 12, total: 306.00 },
+                    { nombre: 'Monitor 24"', codigo: 'PROD004', precio: 199.99, ventas: 3, total: 599.97 }
+                ];
+
+                const productosContainer = document.getElementById('productosVendidos');
+                productosContainer.innerHTML = '';
+
+                productosMasVendidos.forEach(producto => {
+                    productosContainer.innerHTML += `
+                        <tr>
+                            <td>${producto.nombre}</td>
+                            <td>${producto.codigo}</td>
+                            <td>$${producto.precio.toFixed(2)}</td>
+                            <td>${producto.ventas}</td>
+                            <td>$${producto.total.toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+
+                // Calcular totales
+                const totalVentas = ventasUltimosDias.reduce((a, b) => a + b, 0);
+                const totalFacturas = facturasRecientes.length;
+
+                document.getElementById('ventasHoy').textContent = `$${totalVentas.toFixed(2)}`;
+                document.getElementById('facturasHoy').textContent = totalFacturas;
+            }
+
+            // Llamar a la función para cargar datos
+            actualizarEstadisticas();
+
+            // Simular actualización en tiempo real (cada 30 segundos)
+            setInterval(actualizarEstadisticas, 30000);
+
+            // Ejemplo de cómo guardar datos en localStorage para persistencia
+            function guardarDatosLocalStorage() {
+                const datosDashboard = {
+                    ventasHoy: 1250.75,
+                    facturasHoy: 3,
+                    ultimaActualizacion: new Date().toISOString()
+                };
+
+                localStorage.setItem('dashboardData', JSON.stringify(datosDashboard));
+            }
+
+            // Ejemplo de cómo cargar datos desde localStorage
+            function cargarDatosLocalStorage() {
+                const datosGuardados = localStorage.getItem('dashboardData');
+                if (datosGuardados) {
+                    const datos = JSON.parse(datosGuardados);
+                    // Usar los datos cargados...
+                }
+            }
+        });
+    </script>
+}

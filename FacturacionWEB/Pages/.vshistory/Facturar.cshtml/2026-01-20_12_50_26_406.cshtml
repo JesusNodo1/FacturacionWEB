@@ -1,0 +1,338 @@
+﻿@page
+@model FacturacionWEB.Pages.FacturarModel
+@{
+    ViewData["Title"] = "Cobrar Factura";
+}
+
+<div class="container-fluid p-2 p-md-3">
+    <!-- Encabezado -->
+    <div class="invoice-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h4 class="mb-0"><i class="fas fa-cash-register"></i> Cobrar Factura</h4>
+            <div class="badge bg-secondary" id="numeroFactura">FAC-001</div>
+        </div>
+        <div class="text-muted small" id="fechaActual"></div>
+    </div>
+
+    <!-- Resumen de productos -->
+    <div class="card mb-3">
+        <div class="card-header py-2">
+            <h6 class="mb-0"><i class="fas fa-receipt"></i> Resumen de Compra</h6>
+        </div>
+        <div class="card-body p-2 custom-scrollbar">
+            <div id="resumenProductos">
+                <!-- Productos cargados del carrito -->
+            </div>
+            <div class="totals-container">
+                <div class="totals-row">
+                    <div class="fw-bold">Subtotal:</div>
+                    <div id="subtotal">$0.00</div>
+                </div>
+                <div class="totals-row">
+                    <div class="fw-bold">IVA (12%):</div>
+                    <div id="iva">$0.00</div>
+                </div>
+                <div class="totals-row total-grande">
+                    <div class="fw-bold">Total:</div>
+                    <div class="text-primary" id="total">$0.00</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información del cliente -->
+    <div class="client-info-section">
+        <div class="mb-2">
+            <label class="form-label small">Tipo de documento</label>
+            <div class="btn-group w-100" role="group">
+                <input type="radio" class="btn-check" name="tipoDocumento" id="ticket" value="ticket" checked>
+                <label class="btn btn-outline-primary btn-sm touch-target" for="ticket">
+                    <i class="fas fa-receipt"></i> Ticket
+                </label>
+
+                <input type="radio" class="btn-check" name="tipoDocumento" id="factura" value="factura">
+                <label class="btn btn-outline-primary btn-sm touch-target" for="factura">
+                    <i class="fas fa-file-invoice"></i> Factura
+                </label>
+            </div>
+        </div>
+
+        <div id="datosCliente" style="display: none;">
+            <div class="mb-2">
+                <label class="form-label small">Nombre</label>
+                <input type="text" class="form-control form-control-sm input-sm-mobile" id="nombreCliente" placeholder="Nombre completo">
+            </div>
+            <div class="mb-2">
+                <label class="form-label small">Identificación</label>
+                <input type="text" class="form-control form-control-sm input-sm-mobile" id="identificacionCliente" placeholder="Cédula/RUC">
+            </div>
+        </div>
+    </div>
+
+    <!-- Forma de pago -->
+    <div class="payment-section">
+        <div class="mb-2">
+            <label class="form-label small">Forma de Pago</label>
+            <select class="form-select select-sm-mobile" id="formaPago">
+                <option value="efectivo">Efectivo</option>
+                <option value="tarjeta">Tarjeta</option>
+                <option value="transferencia">Transferencia</option>
+            </select>
+        </div>
+
+        <div id="efectivoSection">
+            <div class="mb-2">
+                <label class="form-label small">Efectivo Recibido</label>
+                <input type="number" class="form-control form-control-sm input-sm-mobile" id="efectivoRecibido" value="0" min="0" step="0.01">
+            </div>
+            <div class="mb-2">
+                <label class="form-label small">Cambio</label>
+                <div class="fw-bold text-success" id="cambio">$0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="fixed-bottom-actions no-print">
+        <div class="row g-2">
+            <div class="col-4">
+                <button class="btn btn-outline-secondary w-100 touch-target" onclick="volverAProductos()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+            </div>
+            <div class="col-4">
+                <button class="btn btn-outline-success w-100 touch-target" onclick="imprimirComprobante()">
+                    <i class="fas fa-print"></i>
+                </button>
+            </div>
+            <div class="col-4">
+                <button class="btn btn-primary w-100 touch-target" onclick="finalizarVenta()">
+                    <i class="fas fa-check"></i> Cobrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // El mismo JavaScript de Facturar.cshtml
+        let productos = [];
+        let totalFactura = 0;
+        let numeroFactura = 1;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const carritoGuardado = localStorage.getItem('carritoFactura');
+            const totalGuardado = localStorage.getItem('totalFactura');
+
+            if (!carritoGuardado || !totalGuardado) {
+                alert('No hay productos seleccionados');
+                window.location.href = '/SeleccionarProductos';
+                return;
+            }
+
+            productos = JSON.parse(carritoGuardado);
+            totalFactura = parseFloat(totalGuardado.replace('$', ''));
+
+            const hoy = new Date();
+            document.getElementById('fechaActual').textContent = hoy.toLocaleDateString('es-ES');
+
+            numeroFactura = Math.floor(Math.random() * 1000) + 1;
+            actualizarNumeroFactura();
+
+            mostrarResumenProductos();
+            calcularTotales();
+
+            configurarEventos();
+        });
+
+        function configurarEventos() {
+            document.querySelectorAll('input[name="tipoDocumento"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const esFactura = this.value === 'factura';
+                    document.getElementById('datosCliente').style.display = esFactura ? 'block' : 'none';
+                    actualizarNumeroFactura();
+                });
+            });
+
+            document.getElementById('efectivoRecibido').addEventListener('input', calcularCambio);
+
+            document.getElementById('formaPago').addEventListener('change', function() {
+                const esEfectivo = this.value === 'efectivo';
+                document.getElementById('efectivoSection').style.display = esEfectivo ? 'block' : 'none';
+                if (!esEfectivo) {
+                    document.getElementById('efectivoRecibido').value = 0;
+                    calcularCambio();
+                }
+            });
+        }
+
+        function mostrarResumenProductos() {
+            const container = document.getElementById('resumenProductos');
+            container.innerHTML = '';
+
+            productos.forEach(producto => {
+                const subtotal = producto.precio * producto.cantidad;
+                const div = document.createElement('div');
+                div.className = 'product-summary-item';
+                div.innerHTML = `
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="fw-bold">${producto.nombre}</div>
+                            <div class="small text-muted">${producto.cantidad} x $${producto.precio.toFixed(2)}</div>
+                        </div>
+                        <div class="fw-bold">$${subtotal.toFixed(2)}</div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function calcularTotales() {
+            const subtotal = totalFactura / 1.12;
+            const iva = totalFactura - subtotal;
+
+            document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('iva').textContent = `$${iva.toFixed(2)}`;
+            document.getElementById('total').textContent = `$${totalFactura.toFixed(2)}`;
+
+            calcularCambio();
+        }
+
+        function calcularCambio() {
+            const efectivo = parseFloat(document.getElementById('efectivoRecibido').value) || 0;
+            const cambio = efectivo - totalFactura;
+
+            document.getElementById('cambio').textContent = `$${cambio >= 0 ? cambio.toFixed(2) : '0.00'}`;
+            document.getElementById('cambio').className = cambio >= 0 ? 'fw-bold text-success' : 'fw-bold text-danger';
+        }
+
+        function actualizarNumeroFactura() {
+            const tipo = document.querySelector('input[name="tipoDocumento"]:checked').value;
+            const prefijo = tipo === 'ticket' ? 'TKT' : 'FAC';
+            document.getElementById('numeroFactura').textContent = `${prefijo}-${numeroFactura.toString().padStart(4, '0')}`;
+        }
+
+        function volverAProductos() {
+            if (confirm('¿Volver a seleccionar productos?')) {
+                window.location.href = '/SeleccionarProductos';
+            }
+        }
+
+        function imprimirComprobante() {
+            const tipo = document.querySelector('input[name="tipoDocumento"]:checked').value;
+            const nombreDoc = tipo === 'ticket' ? 'TICKET' : 'FACTURA';
+            const cliente = document.getElementById('nombreCliente').value || 'Consumidor Final';
+            const identificacion = document.getElementById('identificacionCliente').value || '';
+
+            let contenido = `
+                <div style="font-family: 'Courier New', monospace; padding: 10px; max-width: 300px;">
+                    <h4 style="text-align: center; margin: 0;">${nombreDoc}</h4>
+                    <p style="text-align: center; margin: 5px 0;">
+                        ${document.getElementById('numeroFactura').textContent}<br>
+                        ${new Date().toLocaleDateString('es-ES')}
+                    </p>
+                    <hr>
+            `;
+
+            if (tipo === 'factura') {
+                contenido += `
+                    <p style="margin: 5px 0;">
+                        <strong>Cliente:</strong> ${cliente}<br>
+                        ${identificacion ? `<strong>ID:</strong> ${identificacion}<br>` : ''}
+                    </p>
+                    <hr>
+                `;
+            }
+
+            productos.forEach(producto => {
+                contenido += `
+                    <p style="margin: 5px 0;">
+                        ${producto.cantidad} x ${producto.nombre}<br>
+                        <span style="float: right;">$${(producto.precio * producto.cantidad).toFixed(2)}</span>
+                    </p>
+                `;
+            });
+
+            const formaPago = document.getElementById('formaPago').value;
+            const efectivo = document.getElementById('efectivoRecibido').value;
+            const cambio = document.getElementById('cambio').textContent;
+
+            contenido += `
+                <hr>
+                <p style="text-align: right; margin: 5px 0;">
+                    Subtotal: $${document.getElementById('subtotal').textContent.replace('$', '')}<br>
+                    IVA: $${document.getElementById('iva').textContent.replace('$', '')}<br>
+                    <strong>TOTAL: $${totalFactura.toFixed(2)}</strong><br>
+                    <small>Forma de pago: ${formaPago}</small>
+            `;
+
+            if (formaPago === 'efectivo') {
+                contenido += `<br><small>Efectivo: $${parseFloat(efectivo).toFixed(2)}</small>`;
+                contenido += `<br><small>Cambio: ${cambio}</small>`;
+            }
+
+            contenido += `
+                </p>
+                <hr>
+                <p style="text-align: center; font-size: 12px;">
+                    ¡Gracias por su compra!
+                </p>
+            `;
+
+            const ventana = window.open('', '_blank');
+            ventana.document.write(`
+                <html>
+                <head><title>${nombreDoc}</title></head>
+                <body>${contenido}</body>
+                </html>
+            `);
+            ventana.document.close();
+            ventana.print();
+        }
+
+        function finalizarVenta() {
+            const tipo = document.querySelector('input[name="tipoDocumento"]:checked').value;
+            const formaPago = document.getElementById('formaPago').value;
+
+            if (tipo === 'factura') {
+                const nombreCliente = document.getElementById('nombreCliente').value;
+                if (!nombreCliente.trim()) {
+                    alert('Para factura debe ingresar el nombre del cliente');
+                    return;
+                }
+            }
+
+            if (formaPago === 'efectivo') {
+                const efectivo = parseFloat(document.getElementById('efectivoRecibido').value) || 0;
+                if (efectivo < totalFactura) {
+                    alert('El efectivo recibido es menor al total');
+                    return;
+                }
+            }
+
+            const venta = {
+                numero: document.getElementById('numeroFactura').textContent,
+                tipo: tipo,
+                fecha: new Date().toISOString(),
+                cliente: document.getElementById('nombreCliente').value || 'Consumidor Final',
+                productos: productos,
+                total: totalFactura,
+                formaPago: formaPago,
+                efectivoRecibido: formaPago === 'efectivo' ? parseFloat(document.getElementById('efectivoRecibido').value) : null,
+                cambio: formaPago === 'efectivo' ? parseFloat(document.getElementById('cambio').textContent.replace('$', '')) : null
+            };
+
+            const ventas = JSON.parse(localStorage.getItem('ventas')) || [];
+            ventas.push(venta);
+            localStorage.setItem('ventas', JSON.stringify(ventas));
+
+            localStorage.removeItem('carritoFactura');
+            localStorage.removeItem('totalFactura');
+
+            alert(`Venta realizada exitosamente\nTotal: $${totalFactura.toFixed(2)}`);
+
+            window.location.href = '/';
+        }
+    </script>
+}

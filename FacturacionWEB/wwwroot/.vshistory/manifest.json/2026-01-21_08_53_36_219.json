@@ -1,0 +1,6 @@
+﻿namespace FacturacionWEB.wwwroot.js
+{
+    public class manifest
+    {
+    }
+}
